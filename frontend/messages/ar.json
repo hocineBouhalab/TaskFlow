@@ -1,0 +1,41 @@
+{
+  "Register": {
+    "title": "إنشاء حساب",
+    "subtitle": "أدخل بياناتك للبدء في استخدام TaskFlow",
+    "nameLabel": "الاسم الكامل",
+    "namePlaceholder": "محمد القحطاني",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "name@example.com",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "••••••••",
+    "passwordStrength": {
+      "weak": "ضعيفة",
+      "fair": "متوسطة",
+      "good": "جيدة",
+      "strong": "قوية"
+    },
+    "submitLoading": "جاري إنشاء الحساب...",
+    "submit": "إنشاء حساب",
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "login": "تسجيل الدخول",
+    "registrationFailed": "حدث خطأ أثناء إنشاء الحساب، يرجى المحاولة مرة أخرى."
+  },
+  "Login": {
+    "title": "تسجيل الدخول",
+    "subtitle": "أهلاً بك مجدداً، أدخل بياناتك للوصول إلى حسابك",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "name@example.com",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "••••••••",
+    "submitLoading": "جاري تسجيل الدخول...",
+    "submit": "تسجيل الدخول",
+    "noAccount": "ليس لديك حساب؟",
+    "register": "إنشاء حساب جديد",
+    "loginFailed": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+  },
+  "LocaleSwitcher": {
+    "ar": "العربية",
+    "en": "English",
+    "switchTo": "تغيير اللغة"
+  }
+}

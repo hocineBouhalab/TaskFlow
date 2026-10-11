@@ -1,0 +1,41 @@
+{
+  "Register": {
+    "title": "Create an account",
+    "subtitle": "Enter your details to get started with TaskFlow",
+    "nameLabel": "Full name",
+    "namePlaceholder": "John Doe",
+    "emailLabel": "Work email",
+    "emailPlaceholder": "name@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "passwordStrength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "submitLoading": "Creating account...",
+    "submit": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "login": "Sign in",
+    "registrationFailed": "An error occurred while creating your account. Please try again."
+  },
+  "Login": {
+    "title": "Sign in",
+    "subtitle": "Welcome back! Please enter your details to sign in",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "name@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "submitLoading": "Signing in...",
+    "submit": "Sign In",
+    "noAccount": "Don't have an account?",
+    "register": "Create an account",
+    "loginFailed": "Invalid email or password."
+  },
+  "LocaleSwitcher": {
+    "ar": "العربية",
+    "en": "English",
+    "switchTo": "Switch Language"
+  }
+}
