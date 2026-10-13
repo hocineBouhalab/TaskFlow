@@ -33,6 +33,41 @@
     "register": "Create an account",
     "loginFailed": "Invalid email or password."
   },
+  "Dashboard": {
+    "title": "Workspaces",
+    "subtitle": "Select a workspace to continue, or create a new one for your team.",
+    "welcome": "Welcome",
+    "createNew": "Create Workspace",
+    "newWorkspaceCard": "New Workspace",
+    "newWorkspaceCardDesc": "Start a fresh workspace and organize projects and members",
+    "noDescription": "No description provided for this workspace.",
+    "projectsCount": "Projects",
+    "membersCount": "Members",
+    "openWorkspace": "Open Workspace",
+    "logout": "Sign Out",
+    "emptyState": {
+      "title": "No workspaces yet",
+      "desc": "Create your first workspace to start organizing projects and tracking tasks.",
+      "action": "Create First Workspace"
+    },
+    "roles": {
+      "admin": "Workspace Admin",
+      "manager": "Project Manager",
+      "member": "Member"
+    },
+    "createModal": {
+      "title": "Create New Workspace",
+      "subtitle": "Specify a name and description for your workspace",
+      "nameLabel": "Workspace Name",
+      "namePlaceholder": "e.g. Design & Engineering Team",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "A brief overview of this workspace...",
+      "cancel": "Cancel",
+      "submit": "Create Workspace",
+      "submitting": "Creating...",
+      "errorDefault": "Failed to create workspace. Please try again."
+    }
+  },
   "LocaleSwitcher": {
     "ar": "العربية",
     "en": "English",

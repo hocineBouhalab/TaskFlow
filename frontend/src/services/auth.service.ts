@@ -8,22 +8,26 @@ export interface AuthResponse {
 }
 
 export const authService = {
-  register: async (data: SignupInput) => {
-    const response = await apiClient.post<AuthResponse>("/auth/register", data);
-    return response.data;
+  register: async (data: SignupInput): Promise<AuthResponse> => {
+    const response = await apiClient.post("/auth/register", data);
+    console.log("authService", response.data.data);
+    console.log("error", response.data.error);
+    return response.data.data;
   },
 
-  login: async (data: LoginInput) => {
-    const response = await apiClient.post<AuthResponse>("/auth/login", data);
-    return response.data;
+  login: async (data: LoginInput): Promise<AuthResponse> => {
+    const response = await apiClient.post("/auth/login", data);
+    console.log("authService", response.data.data);
+    console.log("error", response.data.error);
+    return response.data.data;
   },
 
-  getCurrentUser: async () => {
-    const response = await apiClient.get<User>("/auth/me");
-    return response.data;
+  getCurrentUser: async (): Promise<User> => {
+    const response = await apiClient.get("/auth/me");
+    return response.data.data.user || response.data.data;
   },
 
-  logout: async () => {
+  logout: async (): Promise<void> => {
     await apiClient.post("/auth/logout");
   },
 };
