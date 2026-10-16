@@ -5,7 +5,7 @@
     "nameLabel": "الاسم الكامل",
     "namePlaceholder": "محمد القحطاني",
     "emailLabel": "البريد الإلكتروني",
-    "emailPlaceholder": "name@example.com",
+    "emailPlaceholder": "name@company.com",
     "passwordLabel": "كلمة المرور",
     "passwordPlaceholder": "••••••••",
     "passwordStrength": {
@@ -66,6 +66,56 @@
       "submit": "إنشاء المساحة",
       "submitting": "جاري الإنشاء...",
       "errorDefault": "فشل إنشاء مساحة العمل، يرجى المحاولة لاحقاً."
+    }
+  },
+  "WorkspacePage": {
+    "backToWorkspaces": "مساحات العمل",
+    "projects": "المشاريع",
+    "newProject": "مشروع جديد",
+    "inviteMember": "دعوة عضو",
+    "tasksCount": "المهام",
+    "openBoard": "لوحة المهام",
+    "deleteProject": "حذف المشروع",
+    "deleteConfirm": "هل أنت متأكد من حذف هذا المشروع؟ سيتم حذف جميع المهام التابعة له.",
+    "emptyProjects": "لا توجد مشاريع بعد",
+    "emptyProjectsDesc": "أنشئ أول مشروع داخل هذه المساحة للبدء في توزيع المهام وتتبع الإنجاز.",
+    "createFirstProject": "إنشاء أول مشروع",
+    "kpis": {
+      "completionRate": "نسبة الإنجاز",
+      "completed": "المكتملة",
+      "inProgress": "قيد التنفيذ",
+      "todo": "قيد الانتظار",
+      "overdue": "مهام متأخرة",
+      "priorityTitle": "توزيع الأولويات",
+      "high": "عالية",
+      "medium": "متوسطة",
+      "low": "منخفضة"
+    },
+    "createProjectModal": {
+      "title": "إنشاء مشروع جديد",
+      "subtitle": "أدخل بيانات المشروع للبدء في تنظيم المهام",
+      "nameLabel": "اسم المشروع",
+      "namePlaceholder": "مثال: تطوير الواجهة الأمامية",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "اكتب ملخصاً عن أهداف ومخرجات المشروع...",
+      "cancel": "إلغاء",
+      "submit": "إنشاء المشروع",
+      "submitting": "جاري الإنشاء...",
+      "errorDefault": "فشل إنشاء المشروع، يرجى المحاولة لاحقاً."
+    },
+    "inviteMemberModal": {
+      "title": "دعوة عضو للفريق",
+      "subtitle": "أدخل البريد الإلكتروني للمستخدم وحدد دوره في مساحة العمل",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "colleague@company.com",
+      "roleLabel": "الدور في مساحة العمل",
+      "roleMember": "عضو فريق (Member)",
+      "roleManager": "مدير مشاريع (Project Manager)",
+      "cancel": "إلغاء",
+      "submit": "إضافة العضو",
+      "submitting": "جاري الإضافة...",
+      "success": "تمت إضافة العضو بنجاح!",
+      "errorDefault": "فشل إضافة العضو، يرجى التأكد من البريد الإلكتروني."
     }
   },
   "LocaleSwitcher": {
