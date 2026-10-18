@@ -24,7 +24,18 @@ const setupSocket = (httpServer: httpServer) => {
   });
 
   io.use((socket: AuthenticatedSocket, next) => {
-    const token = socket.handshake.auth?.token;
+    let token = socket.handshake.auth?.token;
+
+    if (!token && socket.handshake.headers.cookie) {
+      const cookies = socket.handshake.headers.cookie
+        .split(";")
+        .reduce((acc: Record<string, string>, item) => {
+          const [key, val] = item.trim().split("=");
+          if (key && val) acc[key] = decodeURIComponent(val);
+          return acc;
+        }, {});
+      token = cookies["accessToken"];
+    }
 
     if (!token) {
       return next(new Error("Authentication error: Token not provided"));

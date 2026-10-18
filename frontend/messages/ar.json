@@ -45,6 +45,7 @@
     "membersCount": "الأعضاء",
     "openWorkspace": "دخول المساحة",
     "logout": "تسجيل الخروج",
+    "retry": "إعادة المحاولة",
     "emptyState": {
       "title": "لا توجد مساحات عمل بعد",
       "desc": "أنشئ أول مساحة عمل لتبدأ بتنظيم مشاريعك ومهامك وتتبع أداء فريقك.",
@@ -116,6 +117,55 @@
       "submitting": "جاري الإضافة...",
       "success": "تمت إضافة العضو بنجاح!",
       "errorDefault": "فشل إضافة العضو، يرجى التأكد من البريد الإلكتروني."
+    }
+  },
+  "ProjectPage": {
+    "backToWorkspace": "العودة لمساحة العمل",
+    "newTask": "مهمة جديدة",
+    "searchPlaceholder": "ابحث في المهام...",
+    "allPriorities": "كل الأولويات",
+    "totalTasks": "إجمالي المهام",
+    "columns": {
+      "todo": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "done": "مكتملة"
+    },
+    "priorities": {
+      "high": "عالية",
+      "medium": "متوسطة",
+      "low": "منخفضة"
+    },
+    "emptyColumn": "لا توجد مهام في هذه المرحلة",
+    "unassigned": "غير معيّن",
+    "due": "الاستحقاق",
+    "overdue": "متأخرة",
+    "moveTo": "نقل إلى",
+    "editTask": "تعديل المهمة",
+    "deleteTask": "حذف المهمة",
+    "deleteConfirm": "هل أنت متأكد من رغبتك في حذف هذه المهمة نهائياً؟",
+    "createTaskModal": {
+      "title": "إنشاء مهمة جديدة",
+      "subtitle": "حدد تفاصيل المهمة ومستوى أولويتها والمكلف بإنجازها",
+      "titleLabel": "عنوان المهمة",
+      "titlePlaceholder": "مثال: مراجعة واجهات المستخدم",
+      "descLabel": "الوصف",
+      "descPlaceholder": "اكتب شرحاً تفصيلياً لمتطلبات المهمة...",
+      "priorityLabel": "الأولوية",
+      "statusLabel": "المرحلة الأولية",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "assigneeLabel": "المكلف بالمهمة",
+      "selectAssignee": "اختر عضواً (اختياري)",
+      "cancel": "إلغاء",
+      "submit": "إنشاء المهمة",
+      "submitting": "جاري الإنشاء...",
+      "errorDefault": "فشل إنشاء المهمة، يرجى المحاولة لاحقاً."
+    },
+    "editTaskModal": {
+      "title": "تعديل المهمة",
+      "subtitle": "تحديث بيانات وحالة المهمة الحالية",
+      "submit": "حفظ التعديلات",
+      "submitting": "جاري الحفظ...",
+      "errorDefault": "فشل تحديث المهمة، يرجى المحاولة لاحقاً."
     }
   },
   "LocaleSwitcher": {

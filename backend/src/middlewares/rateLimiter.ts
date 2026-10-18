@@ -2,9 +2,11 @@ import rateLimit from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
 import { redis } from "../lib/redis";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: isDev ? 10000 : 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: " Too many requests, please try again later",
@@ -16,7 +18,7 @@ export const globalLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 50,
+  max: isDev ? 1000 : 50,
   standardHeaders: true,
   legacyHeaders: false,
   message: " Too many login attempts, please try again later",

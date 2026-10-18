@@ -3,6 +3,7 @@ import {
   addMemberToWorkspace,
   createWorkspace,
   getMyWorkspace,
+  getWorkspaceMembers,
 } from "../controllers/workspace.controller";
 import { getWorkspaceAnalytics } from "../controllers/analytics.controller";
 import protect from "../middlewares/auth";
@@ -23,6 +24,11 @@ router.post(
   "/:workspaceId/members",
   protect,
   asyncHandler(addMemberToWorkspace),
+);
+router.get(
+  "/:workspaceId/members",
+  protect,
+  asyncHandler(getWorkspaceMembers),
 );
 router.get(
   "/:workspaceId/analytics",

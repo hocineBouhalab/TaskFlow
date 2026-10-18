@@ -163,43 +163,44 @@ const getMe = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const logout = async (req: Request, res: Response, next: NextFunction) => {
+  const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+  };
+
   try {
     const accessToken = req.cookies.accessToken;
     const refreshToken = req.cookies.refreshToken;
 
-    logger.info(
-      {
-        userId: req.user.id,
-        email: req.user.email,
-        name: req.user.name,
-        role: req.user.role,
-      },
-      "User logged out successfully",
-    );
-
     if (accessToken) {
-      await redis.set(`blacklisted:${accessToken}`, "true", "EX", 60 * 15);
+      await redis
+        .set(`blacklisted:${accessToken}`, "true", "EX", 60 * 15)
+        .catch(() => {});
     }
 
     if (refreshToken) {
-      await redis.set(
-        `blacklisted:${refreshToken}`,
-        "true",
-        "EX",
-        60 * 60 * 24 * 7,
-      );
+      await redis
+        .set(`blacklisted:${refreshToken}`, "true", "EX", 60 * 60 * 24 * 7)
+        .catch(() => {});
     }
 
-    res.clearCookie("accessToken");
-    res.clearCookie("refreshToken");
+    res.clearCookie("accessToken", cookieOptions);
+    res.clearCookie("refreshToken", cookieOptions);
 
     res.status(200).json({
       status: "success",
       message: "User logged out successfully",
     });
   } catch (error: Error | any) {
+    res.clearCookie("accessToken", cookieOptions);
+    res.clearCookie("refreshToken", cookieOptions);
+
     logger.error(error, "Error logging out user");
-    next(new appError("something went wrong", 500));
+    res.status(200).json({
+      status: "success",
+      message: "User logged out successfully",
+    });
   }
 };
 

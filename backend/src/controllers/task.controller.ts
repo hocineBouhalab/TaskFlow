@@ -43,17 +43,21 @@ const createTask = async (req: Request, res: Response, next: NextFunction) => {
 
     const cacheKey = `analytics:${existingProject.workspaceId}`;
 
-    const existingAssignee = await prisma.workspaceMember.findUnique({
-      where: {
-        userId_workspaceId: {
-          userId,
-          workspaceId: existingProject.workspaceId,
+    if (assigneeId) {
+      const existingAssignee = await prisma.workspaceMember.findUnique({
+        where: {
+          userId_workspaceId: {
+            userId: assigneeId,
+            workspaceId: existingProject.workspaceId,
+          },
         },
-      },
-    });
+      });
 
-    if (!existingAssignee) {
-      return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
+      if (!existingAssignee) {
+        return res
+          .status(404)
+          .json({ error: "المستخدم المكلف غير موجود في مساحة العمل" });
+      }
     }
 
     const task = await prisma.task.create({
@@ -203,7 +207,7 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       where: {
         userId_workspaceId: {
           userId,
-          workspaceId: existingTask.projectId,
+          workspaceId: existingTask.project.workspaceId,
         },
       },
     });
@@ -231,9 +235,11 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       },
     });
 
-    getIO().to(`workspace:${existingTask.projectId}`).emit("task_updated", {
-      task: updatedTask,
-    });
+    getIO()
+      .to(`workspace:${existingTask.project.workspaceId}`)
+      .emit("task_updated", {
+        task: updatedTask,
+      });
 
     redis.del(cacheKey);
 
@@ -248,7 +254,7 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
     res.status(200).json({
       status: "success",
       data: {
-        tasks: updatedTask,
+        task: updatedTask,
       },
     });
   } catch (error: Error | any) {
@@ -285,7 +291,7 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
       where: {
         userId_workspaceId: {
           userId,
-          workspaceId: existingTask.projectId,
+          workspaceId: existingTask.project.workspaceId,
         },
       },
     });
@@ -309,9 +315,11 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
       },
     });
 
-    getIO().to(`workspace:${existingTask.projectId}`).emit("task_deleted", {
-      taskId: existingTask.id,
-    });
+    getIO()
+      .to(`workspace:${existingTask.project.workspaceId}`)
+      .emit("task_deleted", {
+        taskId: existingTask.id,
+      });
 
     redis.del(cacheKey);
 

@@ -16,7 +16,7 @@ const router = Router();
 router.post("/register", validate(signupSchema), asyncHandler(register));
 router.post("/login", validate(loginSchema), asyncHandler(login));
 router.get("/me", protect, asyncHandler(getMe));
-router.post("/logout", protect, asyncHandler(logout));
+router.post("/logout", asyncHandler(logout));
 router.post("/refresh", asyncHandler(refreshToken));
 
 export default router;

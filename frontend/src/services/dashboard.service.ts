@@ -66,4 +66,26 @@ export const dashboardService = {
     }>(`/workspaces/${workspaceId}/analytics`);
     return response.data.data;
   },
+
+  getWorkspaceMembers: async (
+    workspaceId: string
+  ): Promise<WorkspaceMemberItem[]> => {
+    const response = await apiClient.get<{
+      status: string;
+      data: WorkspaceMemberItem[];
+    }>(`/workspaces/${workspaceId}/members`);
+    return response.data.data;
+  },
 };
+
+export interface WorkspaceMemberItem {
+  id: string;
+  userId: string;
+  workspaceId: string;
+  role: "WORKSPACE_ADMIN" | "PROJECT_MANAGER" | "MEMBER";
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+}

@@ -12,7 +12,7 @@ import { validate } from "../middlewares/validate";
 
 const router = Router();
 
-router.get("/get/:projectId", asyncHandler(getProjectById));
+router.get("/get/:projectId", protect, asyncHandler(getProjectById));
 router.post(
   "/create",
   validate(createProjectSchema),

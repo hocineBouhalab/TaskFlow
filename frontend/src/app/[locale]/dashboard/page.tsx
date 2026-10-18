@@ -17,6 +17,7 @@ import {
   FolderPlus,
   AlertCircle,
   RefreshCw,
+  Loader2,
 } from "lucide-react";
 import { useLocale } from "next-intl";
 
@@ -31,6 +32,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear().toString());
@@ -66,13 +68,15 @@ export default function DashboardPage() {
   }, []);
 
   const handleLogout = async () => {
+    setIsLoggingOut(true);
     try {
       await authService.logout();
     } catch {
       // ignore
     } finally {
       logoutState();
-      router.push(`/login`);
+      setIsLoggingOut(false);
+      window.location.href = `/${locale}/login?logout=true`;
     }
   };
 
@@ -110,11 +114,22 @@ export default function DashboardPage() {
             {/* Logout Button */}
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all duration-200 cursor-pointer"
+              disabled={isLoggingOut}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               title={t("logout")}
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t("logout")}</span>
+              {isLoggingOut ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-400" />
+              ) : (
+                <LogOut className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden lg:inline">
+                {isLoggingOut
+                  ? locale === "ar"
+                    ? "جاري الخروج..."
+                    : "Signing out..."
+                  : t("logout")}
+              </span>
             </button>
           </div>
         </div>
@@ -152,7 +167,7 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-1 font-semibold text-rose-400 hover:text-rose-300 underline"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>إعادة المحاولة</span>
+              <span>{t("retry")}</span>
             </button>
           </div>
         )}

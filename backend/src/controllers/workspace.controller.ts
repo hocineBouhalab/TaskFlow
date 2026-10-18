@@ -194,4 +194,55 @@ const addMemberToWorkspace = async (
   }
 };
 
-export { createWorkspace, getMyWorkspace, addMemberToWorkspace };
+const getWorkspaceMembers = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { workspaceId } = req.params as Record<string, string>;
+    const userId = req.user.id;
+
+    const isMember = await prisma.workspaceMember.findUnique({
+      where: {
+        userId_workspaceId: {
+          userId,
+          workspaceId,
+        },
+      },
+    });
+
+    if (!isMember) {
+      return next(new appError("You are not a member of this workspace", 403));
+    }
+
+    const members = await prisma.workspaceMember.findMany({
+      where: { workspaceId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+
+    res.status(200).json({
+      status: "success",
+      data: members,
+    });
+  } catch (error: Error | any) {
+    logger.error(error, "Error getting workspace members");
+    next(new appError("something went wrong", 500));
+  }
+};
+
+export {
+  createWorkspace,
+  getMyWorkspace,
+  addMemberToWorkspace,
+  getWorkspaceMembers,
+};
