@@ -166,6 +166,25 @@
       "submit": "حفظ التعديلات",
       "submitting": "جاري الحفظ...",
       "errorDefault": "فشل تحديث المهمة، يرجى المحاولة لاحقاً."
+    },
+    "taskDetailsModal": {
+      "title": "تفاصيل المهمة",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "dueDate": "تاريخ الاستحقاق",
+      "assignee": "المكلف",
+      "creator": "المنشئ",
+      "createdAt": "تاريخ الإنشاء",
+      "description": "الوصف",
+      "noDescription": "لا يوجد وصف لهذه المهمة.",
+      "commentsTitle": "التعليقات والمناقشة",
+      "noComments": "لا توجد تعليقات بعد. ابدأ النقاش مع فريقك!",
+      "commentPlaceholder": "اكتب تعليقاً أو استفساراً... (Ctrl + Enter للإرسال)",
+      "sendComment": "إرسال التعليق",
+      "sendingComment": "جاري الإرسال...",
+      "deleteComment": "حذف",
+      "deleteCommentConfirm": "هل أنت متأكد من رغبتك في حذف هذا التعليق؟",
+      "close": "إغلاق"
     }
   },
   "LocaleSwitcher": {

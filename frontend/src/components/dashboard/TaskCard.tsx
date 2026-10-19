@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Circle,
   Clock3,
+  MessageSquare,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Lock } from "lucide-react";
@@ -25,6 +26,7 @@ interface TaskCardProps {
   onStatusChange: (taskId: string, newStatus: TaskStatus) => void;
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
+  onViewDetails?: (task: Task) => void;
   onDragStart?: (e: React.DragEvent, taskId: string) => void;
 }
 
@@ -35,6 +37,7 @@ export default function TaskCard({
   onStatusChange,
   onEdit,
   onDelete,
+  onViewDetails,
   onDragStart,
 }: TaskCardProps) {
   const t = useTranslations("ProjectPage");
@@ -124,16 +127,17 @@ export default function TaskCard({
 
   return (
     <div
+      onClick={() => onViewDetails?.(task)}
       {...(isAuthorizedToMove ? { draggable: true } : {})}
       onDragStart={(e) => {
         if (!isAuthorizedToMove) return;
         e.dataTransfer.setData("text/plain", task.id);
         onDragStart?.(e, task.id);
       }}
-      className={`group relative rounded-xl bg-[#0e111a]/90 hover:bg-[#121622] border border-white/[0.08] hover:border-indigo-500/30 p-4 shadow-lg shadow-black/30 backdrop-blur-md transition-all duration-200 flex flex-col justify-between ${
+      className={`group relative rounded-xl bg-[#0e111a]/90 hover:bg-[#121622] border border-white/[0.08] hover:border-indigo-500/30 p-4 shadow-lg shadow-black/30 backdrop-blur-md transition-all duration-200 flex flex-col justify-between cursor-pointer ${
         isAuthorizedToMove
-          ? "cursor-grab active:cursor-grabbing hover:-translate-y-0.5"
-          : "cursor-default opacity-90"
+          ? "hover:-translate-y-0.5"
+          : "opacity-95"
       }`}
     >
       <div>
@@ -155,52 +159,70 @@ export default function TaskCard({
             )}
           </div>
 
-          {(canEdit || canDelete) && (
-            <div className="relative" ref={menuRef}>
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="p-1 rounded-md text-slate-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-                title="Options"
-              >
-                <MoreVertical className="w-4 h-4" />
-              </button>
+          <div className="relative" ref={menuRef} onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(!menuOpen);
+              }}
+              className="p-1 rounded-md text-slate-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              title="Options"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
 
-              {menuOpen && (
-                <div
-                  className={`absolute z-20 ${
-                    isRtl ? "left-0" : "right-0"
-                  } top-full mt-1 w-36 rounded-xl bg-[#141824] border border-white/10 shadow-xl shadow-black/50 py-1 backdrop-blur-xl animate-in fade-in-50 zoom-in-95`}
+            {menuOpen && (
+              <div
+                className={`absolute z-20 ${
+                  isRtl ? "left-0" : "right-0"
+                } top-full mt-1 w-44 rounded-xl bg-[#141824] border border-white/10 shadow-xl shadow-black/50 py-1 backdrop-blur-xl animate-in fade-in-50 zoom-in-95`}
+              >
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen(false);
+                    onViewDetails?.(task);
+                  }}
+                  className="w-full px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  {canEdit && (
-                    <button
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onEdit(task);
-                      }}
-                      className="w-full px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>{t("editTask")}</span>
-                    </button>
-                  )}
-                  {canDelete && (
-                    <button
-                      onClick={() => {
-                        setMenuOpen(false);
-                        if (window.confirm(t("deleteConfirm"))) {
-                          onDelete(task.id);
-                        }
-                      }}
-                      className="w-full px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>{t("deleteTask")}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                  <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>
+                    {locale === "ar" ? "التفاصيل والتعليقات" : "Details & Comments"}
+                  </span>
+                </button>
+
+                {canEdit && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuOpen(false);
+                      onEdit(task);
+                    }}
+                    className="w-full px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>{t("editTask")}</span>
+                  </button>
+                )}
+
+                {canDelete && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuOpen(false);
+                      if (window.confirm(t("deleteConfirm"))) {
+                        onDelete(task.id);
+                      }
+                    }}
+                    className="w-full px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{t("deleteTask")}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Task Title */}

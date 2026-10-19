@@ -16,6 +16,7 @@ interface KanbanColumnProps {
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
   onAddTaskClick: (status: TaskStatus) => void;
+  onViewDetails?: (task: Task) => void;
 }
 
 export default function KanbanColumn({
@@ -27,6 +28,7 @@ export default function KanbanColumn({
   onEdit,
   onDelete,
   onAddTaskClick,
+  onViewDetails,
 }: KanbanColumnProps) {
   const t = useTranslations("ProjectPage");
   const [isDragOver, setIsDragOver] = useState(false);
@@ -151,6 +153,7 @@ export default function KanbanColumn({
               onStatusChange={onStatusChange}
               onEdit={onEdit}
               onDelete={onDelete}
+              onViewDetails={onViewDetails}
             />
           ))
         )}

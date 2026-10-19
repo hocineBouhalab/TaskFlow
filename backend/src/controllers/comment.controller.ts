@@ -42,6 +42,11 @@ const createComment = async (
         content,
         userId,
       },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+      },
     });
 
     getIO()
@@ -159,7 +164,12 @@ const deleteComment = async (
       return next(new appError("User is not a member of the workspace", 403));
     }
 
-    if (comment.userId !== userId) {
+    const canDelete =
+      comment.userId === userId ||
+      isMember.role === "WORKSPACE_ADMIN" ||
+      isMember.role === "PROJECT_MANAGER";
+
+    if (!canDelete) {
       return next(
         new appError("User is not authorized to delete this comment", 403),
       );

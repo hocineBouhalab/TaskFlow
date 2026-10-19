@@ -18,6 +18,7 @@ import { getSocket } from "@/lib/socket";
 import KanbanColumn from "@/components/dashboard/KanbanColumn";
 import CreateTaskModal from "@/components/dashboard/CreateTaskModal";
 import EditTaskModal from "@/components/dashboard/EditTaskModal";
+import TaskDetailsModal from "@/components/dashboard/TaskDetailsModal";
 import {
   ChevronLeft,
   ChevronRight,
@@ -80,6 +81,8 @@ export default function ProjectKanbanPage({ params }: PageProps) {
     useState<TaskStatus>("TODO");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [activeDetailsTask, setActiveDetailsTask] = useState<Task | null>(null);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   // 1. Initial Data Fetching
   useEffect(() => {
@@ -212,6 +215,18 @@ export default function ProjectKanbanPage({ params }: PageProps) {
     setEditingTask(task);
     setIsEditModalOpen(true);
   };
+
+  // Open Details & Comments Modal
+  const handleOpenDetailsModal = (task: Task) => {
+    setActiveDetailsTask(task);
+    setIsDetailsModalOpen(true);
+  };
+
+  // Keep details modal task synced with tasks list
+  const currentDetailsTask = useMemo(() => {
+    if (!activeDetailsTask) return null;
+    return tasks.find((t) => t.id === activeDetailsTask.id) || activeDetailsTask;
+  }, [tasks, activeDetailsTask]);
 
   // Filtering
   const filteredTasks = useMemo(() => {
@@ -397,6 +412,7 @@ export default function ProjectKanbanPage({ params }: PageProps) {
             onEdit={handleOpenEditModal}
             onDelete={handleDeleteTask}
             onAddTaskClick={handleOpenCreateModal}
+            onViewDetails={handleOpenDetailsModal}
           />
 
           {/* Column: In Progress */}
@@ -409,6 +425,7 @@ export default function ProjectKanbanPage({ params }: PageProps) {
             onEdit={handleOpenEditModal}
             onDelete={handleDeleteTask}
             onAddTaskClick={handleOpenCreateModal}
+            onViewDetails={handleOpenDetailsModal}
           />
 
           {/* Column: Done */}
@@ -421,6 +438,7 @@ export default function ProjectKanbanPage({ params }: PageProps) {
             onEdit={handleOpenEditModal}
             onDelete={handleDeleteTask}
             onAddTaskClick={handleOpenCreateModal}
+            onViewDetails={handleOpenDetailsModal}
           />
         </div>
       </main>
@@ -454,6 +472,17 @@ export default function ProjectKanbanPage({ params }: PageProps) {
             prev.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
           );
         }}
+      />
+
+      {/* Task Details & Comments Modal */}
+      <TaskDetailsModal
+        task={currentDetailsTask}
+        isOpen={isDetailsModalOpen}
+        onClose={() => {
+          setIsDetailsModalOpen(false);
+          setActiveDetailsTask(null);
+        }}
+        userWorkspaceRole={workspaceRole}
       />
     </div>
   );
