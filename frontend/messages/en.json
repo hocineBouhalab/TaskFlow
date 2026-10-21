@@ -191,5 +191,110 @@
     "ar": "العربية",
     "en": "English",
     "switchTo": "Switch Language"
+  },
+  "LandingPage": {
+    "nav": {
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "faq": "FAQ",
+      "login": "Sign In",
+      "register": "Get Started",
+      "dashboard": "Dashboard"
+    },
+    "hero": {
+      "badge": "Visual Kanban board with live updates",
+      "title": "Organize your team tasks and track projects clearly",
+      "subtitle": "TaskFlow gives you an intuitive Kanban board, direct task discussions, and real-time updates so your whole team stays in sync.",
+      "getStarted": "Get Started Free",
+      "viewDashboard": "Go to Dashboard",
+      "login": "Sign In",
+      "badge1": "Free for teams",
+      "badge2": "Set up in 1 minute",
+      "badge3": "Instant live sync"
+    },
+    "highlights": {
+      "col1Title": "Instant Live Sync",
+      "col1Desc": "Card movements and comments update in real time for everyone on the team.",
+      "col2Title": "Defined Team Roles",
+      "col2Desc": "Workspace Admins, Project Managers, and Members; each role keeps workflow secure.",
+      "col3Title": "Fast & Focused UI",
+      "col3Desc": "Distraction-free dark interface built to keep your attention on what matters most."
+    },
+    "mockBoard": {
+      "projectName": "Project: Platform Redesign & Updates",
+      "projectCategory": "Main Workspace • Task Board",
+      "liveBadge": "Live Updates",
+      "todoCol": "To Do",
+      "inProgressCol": "In Progress",
+      "doneCol": "Done",
+      "task1Title": "Design new dashboard layout",
+      "task1Desc": "Rearrange card distribution and improve contrast for dark theme.",
+      "task2Title": "Add task comments & discussions",
+      "task2Desc": "Allow team members to leave immediate notes and feedback on cards.",
+      "task3Title": "Launch beta release to users",
+      "task3Desc": "Verify user onboarding flow and project sync in production.",
+      "priorityHigh": "High",
+      "priorityUrgent": "Urgent",
+      "priorityMedium": "Medium",
+      "completionRateTitle": "Current Project Progress",
+      "completionRateValue": "85% Done",
+      "completionRateSub": "12 of 14 tasks completed"
+    },
+    "features": {
+      "tag": "What TaskFlow Delivers",
+      "title": "Everything you need to manage team work without chaos",
+      "subtitle": "Straightforward, practical tools built to help your team ship work smoothly and quickly.",
+      "f1Title": "Fluid Kanban Boards",
+      "f1Desc": "Clear visual organization; drag and drop tasks across columns with status tracking.",
+      "f2Title": "Task Discussions & Notes",
+      "f2Desc": "Post comments and questions right on the task to keep all context together.",
+      "f3Title": "Workspaces & Projects",
+      "f3Desc": "Isolate work by team or client in dedicated workspaces with full control.",
+      "f4Title": "Role-Based Permissions",
+      "f4Desc": "Assign roles to prevent accidental deletions and protect key project data.",
+      "f5Title": "Deadlines & Priority Tracking",
+      "f5Desc": "Set due dates and importance levels with clear visual indicators for overdue tasks.",
+      "f6Title": "Instant Search & Filters",
+      "f6Desc": "Quickly find any task by keyword or filter by priority and status in one click."
+    },
+    "howItWorks": {
+      "tag": "Getting Started",
+      "title": "Three simple steps to get up and running",
+      "subtitle": "No complex training required; set up your workspace and start organizing today.",
+      "step1Number": "01",
+      "step1Title": "Create your workspace and invite members",
+      "step1Desc": "Start your workspace and invite colleagues with appropriate role permissions.",
+      "step2Number": "02",
+      "step2Title": "Set up projects and create tasks",
+      "step2Desc": "Break goals into projects, assign tasks to contributors, and set target dates.",
+      "step3Number": "03",
+      "step3Title": "Move cards and track progress",
+      "step3Desc": "Drag tasks across stages, exchange notes, and monitor completion together."
+    },
+    "faq": {
+      "tag": "FAQ",
+      "title": "Answers to common questions",
+      "subtitle": "Clear, straightforward answers about using TaskFlow.",
+      "q1": "Is TaskFlow free to use?",
+      "a1": "Yes, you can register and start creating workspaces, projects, and managing tasks for free.",
+      "q2": "Do comments and task updates show up immediately?",
+      "a2": "Yes, TaskFlow uses live synchronization so changes appear across team screens in real time without refreshing.",
+      "q3": "How do member roles work?",
+      "a3": "Workspace Admins have full management access, Project Managers manage tasks, and Members can view and update their assigned work.",
+      "q4": "Does it support both Arabic and English?",
+      "a4": "Yes, you can toggle between Arabic and English with full native RTL and LTR support."
+    },
+    "cta": {
+      "title": "Start organizing your team's projects today",
+      "subtitle": "Join teams using TaskFlow for calm, clear, and productive project management.",
+      "button": "Get Started Free",
+      "loginPrompt": "Already registered?",
+      "loginLink": "Sign in here"
+    },
+    "footer": {
+      "tagline": "A practical, simple platform for team project and task management.",
+      "rights": "All rights reserved © 2026 TaskFlow.",
+      "quickLinks": "Quick Links"
+    }
   }
 }
