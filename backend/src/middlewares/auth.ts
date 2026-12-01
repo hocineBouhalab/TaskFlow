@@ -7,7 +7,12 @@ import { redis } from "../lib/redis";
 
 const protect = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const token = req.cookies.accessToken;
+    const authHeader = req.headers.authorization;
+    const bearerToken =
+      authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : undefined;
+    const token = req.cookies?.accessToken || bearerToken;
     if (!token) {
       return next(new appError("Unauthorized", 401));
     }

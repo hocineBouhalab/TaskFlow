@@ -15,7 +15,6 @@ import {
   MessageSquare,
   ShieldCheck,
   Zap,
-  Users,
   ChevronDown,
   ChevronUp,
   FolderKanban,
@@ -24,7 +23,6 @@ import {
   X,
   Search,
   Calendar,
-  Sparkles,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -538,7 +536,7 @@ export default function LandingPage() {
           <span className="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
             {t("features.tag")}
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-snug">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white pt-2 leading-snug">
             {t("features.title")}
           </h2>
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
@@ -582,7 +580,7 @@ export default function LandingPage() {
             <span className="text-xs font-semibold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
               {t("howItWorks.tag")}
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-snug">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white pt-2 leading-snug">
               {t("howItWorks.title")}
             </h2>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
@@ -622,7 +620,7 @@ export default function LandingPage() {
           <span className="text-xs font-semibold text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
             {t("faq.tag")}
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-snug">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white pt-2 leading-snug">
             {t("faq.title")}
           </h2>
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
@@ -681,9 +679,7 @@ export default function LandingPage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>
-                  {isAuthenticated
-                    ? t("hero.viewDashboard")
-                    : t("cta.button")}
+                  {isAuthenticated ? t("hero.viewDashboard") : t("cta.button")}
                 </span>
                 <ArrowIcon className="w-3.5 h-3.5" />
               </Link>

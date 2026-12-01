@@ -7,7 +7,6 @@ import {
   Clock,
   AlertTriangle,
   TrendingUp,
-  ListTodo,
 } from "lucide-react";
 
 interface AnalyticsOverviewProps {

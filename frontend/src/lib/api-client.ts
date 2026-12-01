@@ -8,6 +8,16 @@ export const apiClient = axios.create({
   },
 });
 
+export function getApiErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError<{ message?: string }>(err)) {
+    return err.response?.data?.message || err.message || fallback;
+  }
+  if (err instanceof Error) {
+    return err.message || fallback;
+  }
+  return fallback;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -31,7 +41,7 @@ apiClient.interceptors.response.use(
       try {
         await apiClient.post("/auth/refresh");
         return apiClient(originalRequest);
-      } catch (refreshError: any) {
+      } catch (refreshError: unknown) {
         if (typeof window !== "undefined") {
           const currentPath = window.location.pathname;
           const currentLocale = currentPath.startsWith("/en") ? "en" : "ar";

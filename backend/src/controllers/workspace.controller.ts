@@ -19,25 +19,33 @@ const createWorkspace = async (
       );
     }
 
-    const workspace = await prisma.$transaction(async (tx) => {
-      //check if workspace already exists
-      const existingWorkspace = await prisma.workspace.findFirst({
-        where: {
-          name,
-        },
-      });
-      if (existingWorkspace) {
-        return next(new appError("Workspace name already exists", 400));
-      }
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
 
+    const existingWorkspace = await prisma.workspace.findFirst({
+      where: {
+        name,
+      },
+    });
+    if (existingWorkspace) {
+      return next(new appError("Workspace name already exists", 400));
+    }
+
+    const workspace = await prisma.$transaction(async (tx) => {
       const newWorkspace = await tx.workspace.create({
         data: {
           name,
-          description,
+          description: description || "",
         },
       });
 
-      const addOwnerAsMember = await tx.workspaceMember.create({
+      await tx.workspaceMember.create({
         data: {
           userId,
           workspaceId: newWorkspace.id,
@@ -74,6 +82,15 @@ const getMyWorkspace = async (
       return next(
         new appError("you must be logged in to get your workspace", 401),
       );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
     }
 
     const membership = await prisma.workspaceMember.findMany({
@@ -123,6 +140,21 @@ const addMemberToWorkspace = async (
     const { email, role } = req.body;
     const { workspaceId } = req.params as Record<string, string>;
     const currentUser = req.user.id;
+
+    if (!currentUser) {
+      return next(
+        new appError("you must be logged in to create a workspace", 401),
+      );
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: {
+        id: currentUser,
+      },
+    });
+    if (!existingUser) {
+      return next(new appError("user not found", 404));
+    }
 
     const currentMember = await prisma.workspaceMember.findUnique({
       where: {
@@ -203,6 +235,21 @@ const getWorkspaceMembers = async (
     const { workspaceId } = req.params as Record<string, string>;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const isMember = await prisma.workspaceMember.findUnique({
       where: {
         userId_workspaceId: {
@@ -212,7 +259,11 @@ const getWorkspaceMembers = async (
       },
     });
 
-    if (!isMember) {
+    if (
+      !isMember ||
+      (isMember.role !== WorkspaceRole.WORKSPACE_ADMIN &&
+        isMember.role !== WorkspaceRole.PROJECT_MANAGER)
+    ) {
       return next(new appError("You are not a member of this workspace", 403));
     }
 

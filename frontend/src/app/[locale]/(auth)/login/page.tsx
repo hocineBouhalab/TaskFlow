@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { authService } from "@/services/auth.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import useAuthStore from "@/stores/auth.store";
 import { LoginInput, loginSchema } from "@/lib/schemas/auth.schema";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
@@ -27,11 +28,11 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [currentYear, setCurrentYear] = useState("");
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear().toString());
-  }, []);
+  const currentYear = useSyncExternalStore(
+    () => () => {},
+    () => new Date().getFullYear().toString(),
+    () => "2026",
+  );
 
   const { setUser } = useAuthStore();
 
@@ -54,8 +55,8 @@ export default function LoginPage() {
       const response = await authService.login(data);
       setUser(response.user);
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.response?.data?.message || t("loginFailed"));
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, t("loginFailed")));
     } finally {
       setIsLoading(false);
     }

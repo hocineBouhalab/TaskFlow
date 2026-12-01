@@ -9,6 +9,7 @@ import {
   createWorkspaceSchema,
 } from "@/lib/schemas/workspace";
 import { dashboardService } from "@/services/dashboard.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { X, Briefcase, AlignLeft, AlertCircle, Loader2 } from "lucide-react";
 
 interface CreateWorkspaceModalProps {
@@ -55,10 +56,8 @@ export default function CreateWorkspaceModal({
       reset();
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setServerError(
-        err.response?.data?.message || t("errorDefault")
-      );
+    } catch (err: unknown) {
+      setServerError(getApiErrorMessage(err, t("errorDefault")));
     } finally {
       setIsLoading(false);
     }

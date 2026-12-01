@@ -11,6 +11,18 @@ import logger from "../lib/logger";
 import { redis } from "../lib/redis";
 import { addTestJob } from "../queues/test.queue";
 
+const isSecureCookie =
+  process.env.COOKIE_SECURE !== undefined
+    ? process.env.COOKIE_SECURE === "true"
+    : process.env.NODE_ENV === "production";
+
+const getCookieOptions = (maxAge?: number) => ({
+  httpOnly: true,
+  secure: isSecureCookie,
+  sameSite: "strict" as const,
+  ...(maxAge !== undefined ? { maxAge } : {}),
+});
+
 const register = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, name, password } = req.body;
@@ -31,18 +43,12 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
       newUser.role,
       newUser.email,
     );
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("accessToken", accessToken, getCookieOptions(15 * 60 * 1000));
+    res.cookie(
+      "refreshToken",
+      refreshToken,
+      getCookieOptions(7 * 24 * 60 * 60 * 1000),
+    );
 
     // logger.info(
     //   {
@@ -91,18 +97,12 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       user.role,
       user.email,
     );
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("accessToken", accessToken, getCookieOptions(15 * 60 * 1000));
+    res.cookie(
+      "refreshToken",
+      refreshToken,
+      getCookieOptions(7 * 24 * 60 * 60 * 1000),
+    );
 
     // logger.info(
     //   {
@@ -163,11 +163,7 @@ const getMe = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const logout = async (req: Request, res: Response, next: NextFunction) => {
-  const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict" as const,
-  };
+  const cookieOptions = getCookieOptions();
 
   try {
     const accessToken = req.cookies.accessToken;
@@ -232,18 +228,12 @@ const refreshToken = async (
       user.role,
       user.email,
     );
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("accessToken", accessToken, getCookieOptions(15 * 60 * 1000));
+    res.cookie(
+      "refreshToken",
+      newRefreshToken,
+      getCookieOptions(7 * 24 * 60 * 60 * 1000),
+    );
     res.status(200).json({
       status: "success",
       data: {

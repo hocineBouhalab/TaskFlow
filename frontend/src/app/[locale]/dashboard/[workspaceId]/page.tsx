@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useParams } from "next/navigation";
 import {
@@ -10,7 +10,7 @@ import {
   WorkspaceAnalytics,
 } from "@/services/dashboard.service";
 import { projectService, Project } from "@/services/project.service";
-import useAuthStore from "@/stores/auth.store";
+import { getApiErrorMessage } from "@/lib/api-client";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import AnalyticsOverview from "@/components/dashboard/AnalyticsOverview";
 import ProjectCard from "@/components/dashboard/ProjectCard";
@@ -20,27 +20,19 @@ import {
   Layers,
   Plus,
   UserPlus,
-  ArrowRight,
-  ArrowLeft,
   FolderPlus,
   AlertCircle,
   RefreshCw,
   ShieldCheck,
   User,
-  Briefcase,
 } from "lucide-react";
 
 export default function WorkspaceDetailPage() {
   const t = useTranslations("WorkspacePage");
   const tDash = useTranslations("Dashboard");
-  const locale = useLocale();
-  const isRtl = locale === "ar";
-  const ArrowIcon = isRtl ? ArrowRight : ArrowLeft;
 
   const routeParams = useParams();
   const workspaceId = (routeParams?.workspaceId as string) || "";
-
-  const { user } = useAuthStore();
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [analytics, setAnalytics] = useState<WorkspaceAnalytics | null>(null);
@@ -53,13 +45,14 @@ export default function WorkspaceDetailPage() {
 
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const [isInviteMemberOpen, setIsInviteMemberOpen] = useState(false);
-  const [currentYear, setCurrentYear] = useState<number>();
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const currentYear = useSyncExternalStore(
+    () => () => {},
+    () => new Date().getFullYear(),
+    () => 2026,
+  );
 
   // 1. Fetch current workspace info
-  const loadWorkspace = async () => {
+  const loadWorkspace = useCallback(async () => {
     try {
       setLoadingWorkspace(true);
       const workspaces = await dashboardService.getMyWorkspaces();
@@ -71,17 +64,15 @@ export default function WorkspaceDetailPage() {
           "لم يتم العثور على مساحة العمل المطلوبة أو ليس لديك صلاحية الوصول إليها.",
         );
       }
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || err.message || "فشل تحميل مساحة العمل",
-      );
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "فشل تحميل مساحة العمل"));
     } finally {
       setLoadingWorkspace(false);
     }
-  };
+  }, [workspaceId]);
 
   // 2. Fetch workspace analytics
-  const loadAnalytics = async () => {
+  const loadAnalytics = useCallback(async () => {
     try {
       setLoadingAnalytics(true);
       const data = await dashboardService.getWorkspaceAnalytics(workspaceId);
@@ -92,10 +83,10 @@ export default function WorkspaceDetailPage() {
     } finally {
       setLoadingAnalytics(false);
     }
-  };
+  }, [workspaceId]);
 
   // 3. Fetch workspace projects
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async () => {
     try {
       setLoadingProjects(true);
       const data = await projectService.getWorkspaceProjects(workspaceId);
@@ -105,19 +96,69 @@ export default function WorkspaceDetailPage() {
     } finally {
       setLoadingProjects(false);
     }
-  };
+  }, [workspaceId]);
 
-  const loadAll = () => {
+  const loadAll = useCallback(() => {
     setError(null);
     loadWorkspace();
     loadAnalytics();
     loadProjects();
-  };
+  }, [loadWorkspace, loadAnalytics, loadProjects]);
 
   useEffect(() => {
-    if (workspaceId) {
-      loadAll();
-    }
+    if (!workspaceId) return;
+    let isMounted = true;
+
+    dashboardService
+      .getMyWorkspaces()
+      .then((workspaces) => {
+        if (!isMounted) return;
+        const current = workspaces.find((w) => w.id === workspaceId);
+        if (current) {
+          setWorkspace(current);
+          setError(null);
+        } else {
+          setError(
+            "لم يتم العثور على مساحة العمل المطلوبة أو ليس لديك صلاحية الوصول إليها.",
+          );
+        }
+      })
+      .catch((err: unknown) => {
+        if (isMounted) {
+          setError(getApiErrorMessage(err, "فشل تحميل مساحة العمل"));
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoadingWorkspace(false);
+      });
+
+    dashboardService
+      .getWorkspaceAnalytics(workspaceId)
+      .then((data) => {
+        if (isMounted) setAnalytics(data);
+      })
+      .catch(() => {
+        if (isMounted) setAnalytics(null);
+      })
+      .finally(() => {
+        if (isMounted) setLoadingAnalytics(false);
+      });
+
+    projectService
+      .getWorkspaceProjects(workspaceId)
+      .then((data) => {
+        if (isMounted) setProjects(data || []);
+      })
+      .catch(() => {
+        if (isMounted) setProjects([]);
+      })
+      .finally(() => {
+        if (isMounted) setLoadingProjects(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [workspaceId]);
 
   const handleDeleteProject = async (projectId: string) => {
@@ -125,8 +166,8 @@ export default function WorkspaceDetailPage() {
       await projectService.deleteProject(projectId);
       loadProjects();
       loadAnalytics();
-    } catch (err: any) {
-      alert(err.response?.data?.message || "فشل حذف المشروع");
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, "فشل حذف المشروع"));
     }
   };
 

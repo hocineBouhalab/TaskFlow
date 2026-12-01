@@ -1,0 +1,95 @@
+import { describe, it, expect } from "vitest";
+import {
+  hashPassword,
+  comparePasswords,
+  generateTokens,
+  verifyAccessToken,
+  verifyRefreshToken,
+} from "../src/utils/auth";
+import { signupSchema, loginSchema } from "../src/schemas/auth.schema";
+import { createTaskSchema } from "../src/schemas/task.schema";
+
+describe("Auth Utilities", () => {
+  it("hashes and verifies passwords correctly", async () => {
+    const plain = "StrongPass123!";
+    const hashed = await hashPassword(plain);
+
+    expect(hashed).not.toBe(plain);
+    expect(await comparePasswords(plain, hashed)).toBe(true);
+    expect(await comparePasswords("WrongPass123!", hashed)).toBe(false);
+  });
+
+  it("generates and verifies access and refresh JWT tokens", () => {
+    const { accessToken, refreshToken } = generateTokens(
+      "user-123",
+      "USER",
+      "demo@taskflow.local",
+    );
+
+    const decodedAccess = verifyAccessToken(accessToken) as {
+      userId: string;
+      role: string;
+      email: string;
+    };
+    const decodedRefresh = verifyRefreshToken(refreshToken) as {
+      userId: string;
+      role: string;
+      email: string;
+    };
+
+    expect(decodedAccess.userId).toBe("user-123");
+    expect(decodedAccess.role).toBe("USER");
+    expect(decodedAccess.email).toBe("demo@taskflow.local");
+    expect(decodedRefresh.userId).toBe("user-123");
+  });
+});
+
+describe("Validation Schemas", () => {
+  it("rejects weak password and invalid email on signup", () => {
+    const result = signupSchema.safeParse({
+      body: {
+        name: "Ab",
+        email: "not-an-email",
+        password: "123",
+      },
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts valid login payload", () => {
+    const result = loginSchema.safeParse({
+      body: {
+        email: "demo@taskflow.local",
+        password: "Password123!",
+      },
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("validates task creation payload", () => {
+    const valid = createTaskSchema.safeParse({
+      body: {
+        title: "Implement CI pipeline",
+        description: "Add Vitest and Docker checks",
+        priority: "HIGH",
+        status: "TODO",
+        projectId: "550e8400-e29b-41d4-a716-446655440000",
+      },
+    });
+
+    const invalid = createTaskSchema.safeParse({
+      body: {
+        title: "Hi",
+        description: "Short",
+        priority: "INVALID",
+        status: "TODO",
+        projectId: "not-a-uuid",
+      },
+    });
+
+    expect(valid.success).toBe(true);
+    expect(invalid.success).toBe(false);
+  });
+});

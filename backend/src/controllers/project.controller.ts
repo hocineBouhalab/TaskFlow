@@ -13,6 +13,21 @@ const createProject = async (
     const { name, description, workspaceId } = req.body;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const member = await prisma.workspaceMember.findUnique({
       where: {
         userId_workspaceId: {
@@ -31,7 +46,7 @@ const createProject = async (
     const project = await prisma.project.create({
       data: {
         name,
-        description,
+        description: description || "",
         workspaceId,
       },
     });
@@ -62,6 +77,21 @@ const getWorkspaceProjects = async (
   try {
     const { workspaceId } = req.params as Record<string, string>;
     const userId = req.user.id;
+
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
 
     const member = await prisma.workspaceMember.findUnique({
       where: {
@@ -119,6 +149,21 @@ const getProjectById = async (
   try {
     const { projectId } = req.params as Record<string, string>;
     const userId = req.user.id;
+
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
 
     const project = await prisma.project.findUnique({
       where: {
@@ -183,6 +228,21 @@ const deleteProject = async (
     const { projectId } = req.params as Record<string, string>;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const project = await prisma.project.findUnique({
       where: {
         id: projectId,
@@ -208,11 +268,25 @@ const deleteProject = async (
       );
     }
 
-    await prisma.project.delete({
-      where: {
-        id: projectId,
-      },
-    });
+    await prisma.$transaction([
+      prisma.comment.deleteMany({
+        where: {
+          task: {
+            projectId,
+          },
+        },
+      }),
+      prisma.task.deleteMany({
+        where: {
+          projectId,
+        },
+      }),
+      prisma.project.delete({
+        where: {
+          id: projectId,
+        },
+      }),
+    ]);
 
     logger.info(
       {

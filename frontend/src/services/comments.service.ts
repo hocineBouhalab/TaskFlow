@@ -25,7 +25,7 @@ export const commentService = {
     }>("/comments/create", data);
 
     const payload = response.data.data;
-    return (payload as any).comment || payload;
+    return "comment" in payload ? payload.comment : payload;
   },
 
   getTaskComments: async (taskId: string): Promise<Comment[]> => {
@@ -35,7 +35,7 @@ export const commentService = {
     }>(`/comments/task/${taskId}`);
 
     const payload = response.data.data;
-    return (payload as any).comments || payload;
+    return "comments" in payload ? payload.comments : payload;
   },
 
   deleteComment: async (commentId: string): Promise<void> => {

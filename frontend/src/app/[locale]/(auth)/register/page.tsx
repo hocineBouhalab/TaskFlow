@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { authService } from "@/services/auth.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import useAuthStore from "@/stores/auth.store";
 import { SignupInput, signupSchema } from "@/lib/schemas/auth.schema";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
@@ -92,8 +93,8 @@ export default function Register() {
       const response = await authService.register(data);
       setUser(response.user);
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.response?.data?.message || t("registrationFailed"));
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, t("registrationFailed")));
     } finally {
       setIsLoading(false);
     }

@@ -9,6 +9,7 @@ import {
   createProjectSchema,
 } from "@/lib/schemas/project.schema";
 import { projectService } from "@/services/project.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { X, FolderKanban, AlignLeft, AlertCircle, Loader2 } from "lucide-react";
 
 interface CreateProjectModalProps {
@@ -61,10 +62,8 @@ export default function CreateProjectModal({
       reset();
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setServerError(
-        err.response?.data?.message || t("errorDefault")
-      );
+    } catch (err: unknown) {
+      setServerError(getApiErrorMessage(err, t("errorDefault")));
     } finally {
       setIsLoading(false);
     }

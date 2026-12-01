@@ -19,6 +19,21 @@ const createTask = async (req: Request, res: Response, next: NextFunction) => {
     } = req.body;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const existingProject = await prisma.project.findUnique({
       where: {
         id: projectId,
@@ -39,6 +54,15 @@ const createTask = async (req: Request, res: Response, next: NextFunction) => {
 
     if (!existingCreator) {
       return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
+    }
+
+    if (
+      existingCreator.role !== WorkspaceRole.WORKSPACE_ADMIN &&
+      existingCreator.role !== WorkspaceRole.PROJECT_MANAGER
+    ) {
+      return next(
+        new appError("you don't have permission to create a task", 403),
+      );
     }
 
     const cacheKey = `analytics:${existingProject.workspaceId}`;
@@ -115,6 +139,21 @@ const getProjectTasks = async (
     const { status, priority } = req.query;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const existingProject = await prisma.project.findUnique({
       where: {
         id: projectId,
@@ -184,6 +223,21 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       req.body;
     const userId = req.user.id;
 
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 401),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const existingTask = await prisma.task.findUnique({
       where: {
         id: taskId,
@@ -214,6 +268,15 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
 
     if (!existingMember) {
       return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
+    }
+
+    if (
+      existingMember.role !== WorkspaceRole.WORKSPACE_ADMIN &&
+      existingMember.role !== WorkspaceRole.PROJECT_MANAGER
+    ) {
+      return next(
+        new appError("you don't have permission to update task", 403),
+      );
     }
 
     const updatedTask = await prisma.task.update({
@@ -267,6 +330,19 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { taskId } = req.params as Record<string, string>;
     const userId = req.user?.id;
+    if (!userId) {
+      return next(new appError("you must be logged in to delete task", 401));
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
 
     const existingTask = await prisma.task.findUnique({
       where: {
@@ -309,11 +385,18 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
       return res.status(403).json({ error: "ليس لديك صلاحية لحذف هذه المهمة" });
     }
 
-    const task = await prisma.task.delete({
-      where: {
-        id: taskId,
-      },
-    });
+    const [, task] = await prisma.$transaction([
+      prisma.comment.deleteMany({
+        where: {
+          taskId,
+        },
+      }),
+      prisma.task.delete({
+        where: {
+          id: taskId,
+        },
+      }),
+    ]);
 
     getIO()
       .to(`workspace:${existingTask.project.workspaceId}`)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Task,
@@ -8,6 +8,7 @@ import {
   TaskStatus,
   taskService,
 } from "@/services/task.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { WorkspaceMemberItem } from "@/services/dashboard.service";
 import {
   X,
@@ -35,36 +36,48 @@ export default function EditTaskModal({
   members,
   onTaskUpdated,
 }: EditTaskModalProps) {
+  if (!isOpen || !task) return null;
+
+  return (
+    <EditTaskForm
+      key={task.id}
+      task={task}
+      onClose={onClose}
+      members={members}
+      onTaskUpdated={onTaskUpdated}
+    />
+  );
+}
+
+function EditTaskForm({
+  task,
+  onClose,
+  members,
+  onTaskUpdated,
+}: {
+  task: Task;
+  onClose: () => void;
+  members: WorkspaceMemberItem[];
+  onTaskUpdated: (updatedTask: Task) => void;
+}) {
   const t = useTranslations("ProjectPage.editTaskModal");
   const tc = useTranslations("ProjectPage.createTaskModal");
   const tp = useTranslations("ProjectPage.priorities");
   const ts = useTranslations("ProjectPage.columns");
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
-  const [status, setStatus] = useState<TaskStatus>("TODO");
-  const [dueDate, setDueDate] = useState("");
-  const [assigneeId, setAssigneeId] = useState("");
+  const [title, setTitle] = useState(task.title || "");
+  const [description, setDescription] = useState(task.description || "");
+  const [priority, setPriority] = useState<TaskPriority>(
+    task.priority || "MEDIUM",
+  );
+  const [status, setStatus] = useState<TaskStatus>(task.status || "TODO");
+  const [dueDate, setDueDate] = useState(
+    task.dueDate ? new Date(task.dueDate).toISOString().split("T")[0] : "",
+  );
+  const [assigneeId, setAssigneeId] = useState(task.assigneeId || "");
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (task) {
-      setTitle(task.title || "");
-      setDescription(task.description || "");
-      setPriority(task.priority || "MEDIUM");
-      setStatus(task.status || "TODO");
-      setDueDate(
-        task.dueDate ? new Date(task.dueDate).toISOString().split("T")[0] : ""
-      );
-      setAssigneeId(task.assigneeId || "");
-      setError(null);
-    }
-  }, [task]);
-
-  if (!isOpen || !task) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,10 +101,8 @@ export default function EditTaskModal({
 
       onTaskUpdated(updated);
       onClose();
-    } catch (err: any) {
-      const msg =
-        err.response?.data?.message || err.message || t("errorDefault");
-      setError(msg);
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, t("errorDefault")));
     } finally {
       setIsLoading(false);
     }

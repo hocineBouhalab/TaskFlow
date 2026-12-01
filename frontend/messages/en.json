@@ -67,6 +67,14 @@
       "submit": "Create Workspace",
       "submitting": "Creating...",
       "errorDefault": "Failed to create workspace. Please try again."
+    },
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "projects": "Projects",
+      "tasks": "Tasks",
+      "team": "Team",
+      "settings": "Settings",
+      "logout": "Logout"
     }
   },
   "WorkspacePage": {

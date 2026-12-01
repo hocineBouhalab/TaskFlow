@@ -1,145 +1,86 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/routing";
 import { dashboardService, Workspace } from "@/services/dashboard.service";
-import { authService } from "@/services/auth.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import useAuthStore from "@/stores/auth.store";
-import LocaleSwitcher from "@/components/LocaleSwitcher";
 import WorkspaceCard from "@/components/dashboard/WorkspaceCard";
 import WorkspaceSkeleton from "@/components/dashboard/WorkspaceSkeleton";
 import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 import {
-  Layers,
   Plus,
-  LogOut,
   FolderPlus,
   AlertCircle,
   RefreshCw,
-  Loader2,
 } from "lucide-react";
-import { useLocale } from "next-intl";
 
 export default function DashboardPage() {
   const t = useTranslations("Dashboard");
-  const router = useRouter();
-  const { user, setUser, logoutState } = useAuthStore();
-  const locale = useLocale();
-  const [currentYear, setCurrentYear] = useState("");
+  const { user } = useAuthStore();
 
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const currentYear = useSyncExternalStore(
+    () => () => {},
+    () => new Date().getFullYear().toString(),
+    () => "2026",
+  );
 
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear().toString());
-  }, []);
-
-  const fetchWorkspaces = async () => {
+  const fetchWorkspaces = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await dashboardService.getMyWorkspaces();
       setWorkspaces(data || []);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Failed to load workspaces",
-      );
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "Failed to load workspaces"));
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchWorkspaces();
-    if (!user) {
-      authService
-        .getCurrentUser()
-        .then((userData) => {
-          if (userData) setUser(userData);
-        })
-        .catch(() => {});
-    }
   }, []);
 
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    try {
-      await authService.logout();
-    } catch {
-      // ignore
-    } finally {
-      logoutState();
-      setIsLoggingOut(false);
-      window.location.href = `/${locale}/login?logout=true`;
-    }
-  };
+  useEffect(() => {
+    let isMounted = true;
+    dashboardService
+      .getMyWorkspaces()
+      .then((data) => {
+        if (isMounted) {
+          setWorkspaces(data || []);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (isMounted) {
+          setError(getApiErrorMessage(err, "Failed to load workspaces"));
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between bg-[#08090e] text-slate-100 selection:bg-indigo-500/20">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.06] bg-[#08090e]/80 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2.5 transition-opacity duration-200 hover:opacity-90"
-          >
-            <div className="h-8 w-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
-              <Layers className="h-4 w-4 text-indigo-400" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-white">
-              Task<span className="text-indigo-400">Flow</span>
-            </span>
-          </Link>
-
-          {/* User & Actions */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {user && (
-              <span className="hidden sm:inline-block text-xs font-medium text-slate-400">
-                {t("welcome")},{" "}
-                <span className="text-slate-200 font-semibold">
-                  {user.name || user.username || user.email}
-                </span>
-              </span>
-            )}
-
-            <LocaleSwitcher />
-
-            {/* Logout Button */}
-            <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              title={t("logout")}
-            >
-              {isLoggingOut ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-400" />
-              ) : (
-                <LogOut className="w-3.5 h-3.5" />
-              )}
-              <span className="hidden lg:inline">
-                {isLoggingOut
-                  ? locale === "ar"
-                    ? "جاري الخروج..."
-                    : "Signing out..."
-                  : t("logout")}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Main Container */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-        {/* Page Title & Action Bar */}
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 ps-14 lg:ps-6">
+        {/* Welcome & Page Title */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div className="space-y-1">
+            {user && (
+              <p className="text-xs text-slate-500 font-medium">
+                {t("welcome")},{" "}
+                <span className="text-slate-300">
+                  {user.name || user.username || user.email}
+                </span>
+              </p>
+            )}
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {t("title")}
             </h1>
@@ -201,7 +142,7 @@ export default function DashboardPage() {
 
         {/* Workspaces Grid */}
         {!loading && !error && workspaces.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {workspaces.map((workspace) => (
               <WorkspaceCard key={workspace.id} workspace={workspace} />
             ))}
@@ -225,7 +166,7 @@ export default function DashboardPage() {
             </button>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Footer */}
       <footer className="w-full py-6 text-center text-[11px] text-slate-500 border-t border-white/[0.04]">

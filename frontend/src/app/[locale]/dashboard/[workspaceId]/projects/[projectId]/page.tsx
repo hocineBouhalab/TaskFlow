@@ -8,8 +8,8 @@ import {
   taskService,
   Task,
   TaskStatus,
-  TaskPriority,
 } from "@/services/task.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import {
   dashboardService,
   WorkspaceMemberItem,
@@ -31,7 +31,6 @@ import {
   Circle,
   Loader2,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import useAuthStore from "@/stores/auth.store";
 
@@ -104,12 +103,10 @@ export default function ProjectKanbanPage({ params }: PageProps) {
           setTasks(tasksData);
           setMembers(membersData);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (isMounted) {
           setError(
-            err.response?.data?.message ||
-              err.message ||
-              "حدث خطأ أثناء تحميل بيانات المشروع.",
+            getApiErrorMessage(err, "حدث خطأ أثناء تحميل بيانات المشروع."),
           );
         }
       } finally {

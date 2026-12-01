@@ -13,7 +13,9 @@ export default function middleware(request: NextRequest) {
   // 1. Extract locale and clean path
   const pathnameSegments = pathname.split("/").filter(Boolean);
   const firstSegment = pathnameSegments[0];
-  const isLocaleSegment = routing.locales.includes(firstSegment as any);
+  const isLocaleSegment = routing.locales.includes(
+    firstSegment as (typeof routing.locales)[number],
+  );
 
   const locale = isLocaleSegment ? firstSegment : routing.defaultLocale;
   const pathWithoutLocale = isLocaleSegment

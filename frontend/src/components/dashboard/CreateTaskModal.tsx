@@ -8,11 +8,11 @@ import {
   TaskStatus,
   taskService,
 } from "@/services/task.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { WorkspaceMemberItem } from "@/services/dashboard.service";
 import {
   X,
   CheckSquare,
-  AlignLeft,
   Calendar,
   AlertCircle,
   Loader2,
@@ -92,10 +92,8 @@ export default function CreateTaskModal({
 
       onTaskCreated(newTask);
       handleClose();
-    } catch (err: any) {
-      const msg =
-        err.response?.data?.message || err.message || t("errorDefault");
-      setError(msg);
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, t("errorDefault")));
     } finally {
       setIsLoading(false);
     }

@@ -26,10 +26,6 @@ const globalErrorHandler = (
     message: message,
     status: status,
     statusCode: statusCode,
-    stack:
-      process.env.NODE_ENV === "development"
-        ? err.stack
-        : "No stack trace available",
   });
 };
 

@@ -17,6 +17,16 @@ const createComment = async (
       return next(new appError("Please provide all the required fields", 400));
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
+
     const task = await prisma.task.findUnique({
       where: { id: taskId },
       include: { project: { select: { id: true, workspaceId: true } } },
@@ -85,6 +95,22 @@ const getTaskComments = async (
   try {
     const { taskId } = req.params as Record<string, string>;
     const userId = req.user?.id;
+
+    if (!userId) {
+      return next(
+        new appError("you must be logged in to get your workspace", 404),
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      return next(new appError("user not found", 404));
+    }
 
     const task = await prisma.task.findUnique({
       where: { id: taskId },

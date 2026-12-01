@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { dashboardService } from "@/services/dashboard.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { X, Mail, Shield, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 interface InviteMemberModalProps {
@@ -53,8 +54,8 @@ export default function InviteMemberModal({
         handleClose();
         onSuccess();
       }, 1200);
-    } catch (err: any) {
-      setError(err.response?.data?.message || t("errorDefault"));
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, t("errorDefault")));
     } finally {
       setIsLoading(false);
     }

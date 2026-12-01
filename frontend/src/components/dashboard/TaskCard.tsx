@@ -4,16 +4,11 @@ import { Task, TaskPriority, TaskStatus } from "@/services/task.service";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Calendar,
-  Clock,
   MoreVertical,
   Pencil,
   Trash2,
-  User,
   ArrowRight,
   ArrowLeft,
-  CheckCircle2,
-  Circle,
-  Clock3,
   MessageSquare,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";

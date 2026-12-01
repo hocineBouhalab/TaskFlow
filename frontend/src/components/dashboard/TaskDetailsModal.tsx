@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Task, TaskPriority, TaskStatus } from "@/services/task.service";
 import { commentService, Comment } from "@/services/comments.service";
+import { getApiErrorMessage } from "@/lib/api-client";
 import { getSocket } from "@/lib/socket";
 import useAuthStore from "@/stores/auth.store";
 import {
@@ -11,7 +12,6 @@ import {
   MessageSquare,
   Calendar,
   Clock,
-  User,
   Trash2,
   Send,
   Loader2,
@@ -36,19 +36,39 @@ export default function TaskDetailsModal({
   onClose,
   userWorkspaceRole,
 }: TaskDetailsModalProps) {
+  if (!isOpen || !task) return null;
+
+  return (
+    <TaskDetailsContent
+      key={task.id}
+      task={task}
+      onClose={onClose}
+      userWorkspaceRole={userWorkspaceRole}
+    />
+  );
+}
+
+function TaskDetailsContent({
+  task,
+  onClose,
+  userWorkspaceRole,
+}: {
+  task: Task;
+  onClose: () => void;
+  userWorkspaceRole?: string;
+}) {
   const t = useTranslations("ProjectPage.taskDetailsModal");
   const tp = useTranslations("ProjectPage.priorities");
   const tc = useTranslations("ProjectPage.columns");
   const locale = useLocale();
-  const isRtl = locale === "ar";
   const { user } = useAuthStore();
 
   const [comments, setComments] = useState<Comment[]>([]);
-  const [loadingComments, setLoadingComments] = useState(false);
+  const [loadingComments, setLoadingComments] = useState(true);
   const [newComment, setNewComment] = useState("");
   const [isPosting, setIsPosting] = useState(false);
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(
-    null
+    null,
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -56,17 +76,14 @@ export default function TaskDetailsModal({
 
   // 1. Fetch Comments & Listen to Sockets
   useEffect(() => {
-    if (!isOpen || !task) return;
-
     let isMounted = true;
-    setLoadingComments(true);
-    setError(null);
 
     commentService
       .getTaskComments(task.id)
       .then((data) => {
         if (isMounted) {
           setComments(Array.isArray(data) ? data : []);
+          setError(null);
         }
       })
       .catch((err) => {
@@ -93,11 +110,7 @@ export default function TaskDetailsModal({
       }
     };
 
-    const handleCommentDeleted = ({
-      commentId,
-    }: {
-      commentId: string;
-    }) => {
+    const handleCommentDeleted = ({ commentId }: { commentId: string }) => {
       setComments((prev) => prev.filter((c) => c.id !== commentId));
     };
 
@@ -109,9 +122,7 @@ export default function TaskDetailsModal({
       socket.off("comment_created", handleCommentCreated);
       socket.off("comment_deleted", handleCommentDeleted);
     };
-  }, [isOpen, task?.id]);
-
-  if (!isOpen || !task) return null;
+  }, [task.id]);
 
   // Priority badge styling
   const priorityConfig: Record<
@@ -171,13 +182,13 @@ export default function TaskDetailsModal({
   const formattedDueDate = task.dueDate
     ? new Date(task.dueDate).toLocaleDateString(
         locale === "ar" ? "ar-EG" : "en-US",
-        { month: "short", day: "numeric", year: "numeric" }
+        { month: "short", day: "numeric", year: "numeric" },
       )
     : null;
 
   const formattedCreatedAt = new Date(task.createdAt).toLocaleDateString(
     locale === "ar" ? "ar-EG" : "en-US",
-    { month: "short", day: "numeric", year: "numeric" }
+    { month: "short", day: "numeric", year: "numeric" },
   );
 
   // Send Comment handler
@@ -215,10 +226,8 @@ export default function TaskDetailsModal({
       setTimeout(() => {
         commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
       }, 100);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || err.message || "فشل إرسال التعليق"
-      );
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "فشل إرسال التعليق"));
     } finally {
       setIsPosting(false);
     }
@@ -232,8 +241,8 @@ export default function TaskDetailsModal({
     try {
       await commentService.deleteComment(commentId);
       setComments((prev) => prev.filter((c) => c.id !== commentId));
-    } catch (err: any) {
-      alert(err.response?.data?.message || "فشل حذف التعليق");
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, "فشل حذف التعليق"));
     } finally {
       setDeletingCommentId(null);
     }
@@ -409,7 +418,7 @@ export default function TaskDetailsModal({
                   const canDelete = isAuthor || isWorkspaceAdmin;
 
                   const commentDate = new Date(
-                    comment.createdAt
+                    comment.createdAt,
                   ).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
                     month: "short",
                     day: "numeric",
@@ -424,9 +433,7 @@ export default function TaskDetailsModal({
                     >
                       {/* Avatar */}
                       <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-[11px] font-bold text-white uppercase shadow-sm flex-shrink-0">
-                        {comment.user?.name
-                          ? comment.user.name.charAt(0)
-                          : "U"}
+                        {comment.user?.name ? comment.user.name.charAt(0) : "U"}
                       </div>
 
                       {/* Content */}
