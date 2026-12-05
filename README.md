@@ -1,71 +1,44 @@
 # TaskFlow
 
-A full-stack collaborative workspace, project, and Kanban task management platform with real-time WebSocket synchronization, role-based access control (RBAC), workspace analytics, and bilingual Arabic/English (`RTL`/`LTR`) support.
+A full-stack collaborative workspace, project, and Kanban task management platform built with real-time WebSocket synchronization, role-based access control (RBAC), workspace analytics, and bilingual Arabic/English (`RTL`/`LTR`) support.
+
+---
+
+## Architecture & Deployment Model
+
+- **Frontend (`/frontend`)**: Next.js 16.4 (App Router) + React 19 + Tailwind CSS v4 — designed for standalone deployment on **Vercel**.
+- **Backend (`/backend`)**: Express 5 + TypeScript + Prisma 7 + PostgreSQL 16 + Redis 7 + Socket.io — packaged as a multi-stage Docker Compose stack bound to `127.0.0.1` for reverse-proxied **VPS** hosting (Nginx/Caddy + SSL).
 
 ---
 
 ## Tech Stack
 
 ### Backend (`/backend`)
-- **Runtime & Framework**: Node.js 20, Express 5, TypeScript
+- **Runtime & Framework**: Node.js 22, Express 5, TypeScript
 - **Database & ORM**: PostgreSQL 16 with Prisma ORM (`@prisma/client` + `@prisma/adapter-pg`)
-- **Caching, Sessions & Queues**: Redis 7 (`ioredis`), BullMQ background worker, Redis-backed rate limiting (`express-rate-limit` + `rate-limit-redis`)
-- **Real-time**: Socket.io (workspace rooms for instant task and comment updates)
-- **Security & Validation**: JWT (`accessToken` + `refreshToken` in `httpOnly` cookies), Redis token blacklisting on logout, `bcryptjs`, `helmet`, `cors`, Zod validation
+- **Caching, Sessions & Rate Limiting**: Redis 7 (`ioredis` + AOF persistence), Redis-backed rate limiting (`express-rate-limit` + `rate-limit-redis`)
+- **Real-time**: Socket.io (authenticated workspace rooms with membership verification)
+- **Security & Validation**: JWT (`accessToken` + `refreshToken` in `httpOnly` cookies, configurable `COOKIE_SAME_SITE`/`COOKIE_SECURE`/`COOKIE_DOMAIN` for cross-origin Vercel <-> VPS), Redis token blacklisting on logout, `bcryptjs`, `helmet`, multi-origin `cors`, `trust proxy`, Zod validation, graceful shutdown
 - **Testing**: Vitest + Supertest (`npm test`)
 
 ### Frontend (`/frontend`)
 - **Framework**: Next.js 16.4 (App Router), React 19, TypeScript
-- **Styling**: Tailwind CSS v4
-- **State & Data**: Zustand, TanStack React Query, Axios (with automatic refresh-token interceptor)
+- **Styling**: Tailwind CSS v4 (neutral dark surface tokens `#09090B` / `#111114`)
+- **State & Data**: Zustand, Axios (with automatic refresh-token interceptor)
 - **Internationalization**: `next-intl` (Arabic `ar` RTL and English `en` LTR)
 - **Real-time Client**: `socket.io-client`
+- **Testing**: Vitest (`npm test`)
 
 ---
 
-## Project Structure
+## Dashboard & Core Features
 
-```text
-TaskFlow-PR/
-├── .github/
-│   └── workflows/
-│       └── ci.yml              # GitHub Actions CI (backend tests, builds, lint, Docker)
-├── backend/
-│   ├── prisma/                 # Prisma schema & migrations
-│   ├── src/
-│   │   ├── controllers/        # Auth, Workspace, Project, Task, Comment, Analytics
-│   │   ├── lib/                # Prisma, Redis, BullMQ connection, Socket.io, Logger
-│   │   ├── middlewares/        # Auth, validation, rate limiter, healthcheck
-│   │   ├── queues/ & workers/  # BullMQ queue & worker
-│   │   ├── routes/             # Express v1 API routers
-│   │   ├── schemas/            # Zod request validation schemas
-│   │   └── server.ts           # Express + Socket.io entry point
-│   ├── tests/                  # Vitest unit & Supertest integration tests
-│   ├── Dockerfile              # Multi-stage production Docker build
-│   ├── docker-compose.yml      # PostgreSQL + Redis + Backend services
-│   └── .env.example
-└── frontend/
-    ├── messages/               # ar.json & en.json translations
-    ├── src/
-    │   ├── app/[locale]/       # Landing, Login, Register, Dashboard, Kanban pages
-    │   ├── components/         # Modals, Kanban columns, Task cards, Sidebar
-    │   ├── lib/                # Axios client, Socket client, Zod schemas
-    │   ├── services/           # API service modules
-    │   └── stores/             # Zustand auth store
-    └── .env.example
-```
-
----
-
-## Key Features & Roles
-
-- **Authentication & Session Management**: Registration, login, token refresh rotation, and Redis-backed token revocation on logout.
-- **Role-Based Access Control (RBAC)** per workspace:
-  - `WORKSPACE_ADMIN`: Create workspaces, invite members, create/delete projects, manage tasks.
-  - `PROJECT_MANAGER`: Create, edit, and move tasks; view team members and analytics.
-  - `MEMBER`: View workspace projects/tasks, collaborate via real-time comments, and delete own comments.
-- **Real-Time Kanban Board**: Task filtering by search query and priority, status transitions (`TODO`, `IN_PROGRESS`, `DONE`), and live updates across connected workspace members.
-- **Workspace Analytics**: Completion rate, status/priority breakdowns, and overdue task count cached in Redis (`60s` TTL, invalidated on task mutations).
+- **Overview (`/dashboard`)**: Cross-workspace KPIs (workspaces, open/in-progress/completed tasks), active tasks snapshot, and workspace cards.
+- **Projects (`/dashboard/projects`)**: Searchable and workspace-filterable project directory with direct board navigation and project creation.
+- **My Tasks (`/dashboard/tasks`)**: Unified table of assigned/created tasks across workspaces with inline status updates, priority/status filters, and search.
+- **Team & Access (`/dashboard/team`)**: Workspace member directory, adding users with existing TaskFlow accounts by email, role updates (`WORKSPACE_ADMIN`, `PROJECT_MANAGER`, `MEMBER`), and member removal.
+- **Account Settings (`/dashboard/settings`)**: Profile display name updates, password change, and RTL/LTR language switching.
+- **Kanban Board (`/dashboard/[workspaceId]/projects/[projectId]`)**: Four task stages (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`), priorities including `URGENT`, drag-and-drop & quick status transitions, assignee status updates, real-time task & comment synchronization via Socket.io, and Redis-cached workspace analytics (`60s` TTL with automatic invalidation).
 - **Health Check**: `GET /health` verifies PostgreSQL and Redis connectivity.
 
 ---
@@ -74,16 +47,15 @@ TaskFlow-PR/
 
 ### 1. Environment Variables
 
-Copy the example files and configure secrets if needed:
-
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-### 2. Run Backend + Databases with Docker
+- For **local dev**: `PORT=5000`, `POSTGRES_PORT=5432`, `REDIS_PORT=6379`, `COOKIE_SECURE=false`, `COOKIE_SAME_SITE=lax`.
+- For **VPS Docker behind Nginx + Vercel on custom domains**: set `PORT=5002`, `POSTGRES_PORT=5434`, `REDIS_PORT=6381`, `CLIENT_URL=https://app.example.com`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=lax`. A shared registrable domain (for example `app.example.com` + `api.example.com`) avoids third-party-cookie blocking; using the default `*.vercel.app` domain may require `SameSite=None`, which browsers can still block. Set a strong `POSTGRES_PASSWORD` and two distinct, randomly generated JWT secrets of at least 32 characters; production startup rejects missing or placeholder JWT values.
 
-From `/backend`:
+### 2. Run Backend + Databases with Docker
 
 ```bash
 cd backend
@@ -91,11 +63,21 @@ docker compose up -d --build
 docker compose exec backend npx prisma migrate deploy
 ```
 
-> Or run only Postgres & Redis in Docker (`docker compose up -d postgres redis`) and start the backend locally in watch mode (`npm run dev`).
+> Or start only Postgres & Redis (`docker compose up -d postgres redis`) and run `npm run dev` locally.
 
-### 3. Run Frontend
+### 3. Seed Demo Data (Optional)
 
-From `/frontend`:
+```bash
+cd backend
+npm run seed
+```
+
+Demo accounts created by `npm run seed` for local/demo environments only (the seed script refuses to run when `NODE_ENV=production`):
+- **Admin**: `admin@taskflow.demo` / `Demo123456!`
+- **Project Manager**: `manager@taskflow.demo` / `Demo123456!`
+- **Member**: `member@taskflow.demo` / `Demo123456!`
+
+### 4. Run Frontend
 
 ```bash
 cd frontend

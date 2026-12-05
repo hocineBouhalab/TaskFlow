@@ -46,7 +46,7 @@ export default async function RootLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
       className={`${alexandria.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#08090E] text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200">
+      <body className="min-h-full flex flex-col font-sans bg-[#09090B] text-zinc-100 selection:bg-blue-500/30 selection:text-blue-200">
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

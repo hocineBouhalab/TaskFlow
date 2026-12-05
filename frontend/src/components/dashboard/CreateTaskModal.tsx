@@ -185,6 +185,7 @@ export default function CreateTaskModal({
                 <option value="LOW">{tp("low")}</option>
                 <option value="MEDIUM">{tp("medium")}</option>
                 <option value="HIGH">{tp("high")}</option>
+                <option value="URGENT">{tp("urgent")}</option>
               </select>
             </div>
 
@@ -200,6 +201,7 @@ export default function CreateTaskModal({
               >
                 <option value="TODO">{tc("todo")}</option>
                 <option value="IN_PROGRESS">{tc("inProgress")}</option>
+                <option value="IN_REVIEW">{tc("inReview")}</option>
                 <option value="DONE">{tc("done")}</option>
               </select>
             </div>

@@ -13,3 +13,18 @@ export const createWorkspaceSchema = z.object({
       .optional(),
   }),
 });
+
+export const addMemberSchema = z.object({
+  body: z.object({
+    email: z.string().email("Invalid email"),
+    role: z
+      .enum(["WORKSPACE_ADMIN", "PROJECT_MANAGER", "MEMBER"])
+      .optional(),
+  }),
+});
+
+export const updateMemberRoleSchema = z.object({
+  body: z.object({
+    role: z.enum(["WORKSPACE_ADMIN", "PROJECT_MANAGER", "MEMBER"]),
+  }),
+});

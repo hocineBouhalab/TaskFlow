@@ -7,8 +7,8 @@ export const createTaskSchema = z.object({
       .string()
       .min(3, "Description must be at least 3 characters long"),
     dueDate: z.string().optional().nullable(),
-    priority: z.enum(["HIGH", "MEDIUM", "LOW"]),
-    status: z.enum(["TODO", "IN_PROGRESS", "DONE"]),
+    priority: z.enum(["URGENT", "HIGH", "MEDIUM", "LOW"]),
+    status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]),
     projectId: z.string().uuid(),
     assigneeId: z.string().uuid().optional().nullable(),
   }),
@@ -25,8 +25,8 @@ export const updateTaskSchema = z.object({
       .min(3, "Description must be at least 3 characters long")
       .optional(),
     dueDate: z.string().optional().nullable(),
-    priority: z.enum(["HIGH", "MEDIUM", "LOW"]).optional(),
-    status: z.enum(["TODO", "IN_PROGRESS", "DONE"]).optional(),
+    priority: z.enum(["URGENT", "HIGH", "MEDIUM", "LOW"]).optional(),
+    status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]).optional(),
     assigneeId: z.string().uuid().optional().nullable(),
   }),
 });

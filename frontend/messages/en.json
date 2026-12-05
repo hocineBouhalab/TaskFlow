@@ -74,14 +74,18 @@
       "tasks": "Tasks",
       "team": "Team",
       "settings": "Settings",
-      "logout": "Logout"
+      "logout": "Logout",
+      "open": "Open sidebar",
+      "close": "Close sidebar",
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar"
     }
   },
   "WorkspacePage": {
     "backToWorkspaces": "Workspaces",
     "projects": "Projects",
     "newProject": "New Project",
-    "inviteMember": "Invite Member",
+    "addExistingMember": "Add Existing Member",
     "tasksCount": "Tasks",
     "openBoard": "Task Board",
     "deleteProject": "Delete Project",
@@ -93,9 +97,11 @@
       "completionRate": "Completion Rate",
       "completed": "Completed",
       "inProgress": "In Progress",
+      "inReview": "In Review",
       "todo": "To Do",
       "overdue": "Overdue Tasks",
       "priorityTitle": "Priority Distribution",
+      "urgent": "Urgent",
       "high": "High",
       "medium": "Medium",
       "low": "Low"
@@ -112,9 +118,9 @@
       "submitting": "Creating...",
       "errorDefault": "Failed to create project. Please try again."
     },
-    "inviteMemberModal": {
-      "title": "Invite Team Member",
-      "subtitle": "Enter colleague email and choose their role in this workspace",
+    "addExistingMemberModal": {
+      "title": "Add Existing Member",
+      "subtitle": "Add a user who already has a TaskFlow account to this workspace",
       "emailLabel": "Email Address",
       "emailPlaceholder": "colleague@company.com",
       "roleLabel": "Workspace Role",
@@ -136,9 +142,11 @@
     "columns": {
       "todo": "To Do",
       "inProgress": "In Progress",
+      "inReview": "In Review",
       "done": "Completed"
     },
     "priorities": {
+      "urgent": "Urgent",
       "high": "High",
       "medium": "Medium",
       "low": "Low"
@@ -303,6 +311,86 @@
       "tagline": "A practical, simple platform for team project and task management.",
       "rights": "All rights reserved © 2026 TaskFlow.",
       "quickLinks": "Quick Links"
+    }
+  },
+  "DashboardPages": {
+    "overview": {
+      "workspacesCount": "Workspaces",
+      "openTasks": "Open Tasks",
+      "inProgress": "In Progress",
+      "completedTasks": "Completed",
+      "recentTasks": "My Active Tasks",
+      "viewAllTasks": "View all tasks",
+      "noActiveTasks": "No active tasks assigned to you right now.",
+      "workspacesSection": "Your Workspaces"
+    },
+    "projects": {
+      "title": "Projects",
+      "subtitle": "Browse and jump into Kanban boards across all your workspaces.",
+      "searchPlaceholder": "Search projects...",
+      "allWorkspaces": "All Workspaces",
+      "newProject": "New Project",
+      "selectWorkspace": "Target Workspace",
+      "emptyTitle": "No projects found",
+      "emptyDesc": "Create a project inside one of your workspaces to start tracking tasks.",
+      "openBoard": "Open Board",
+      "tasksLabel": "tasks",
+      "workspaceLabel": "Workspace"
+    },
+    "tasks": {
+      "title": "My Tasks",
+      "subtitle": "Track and update tasks assigned to you or created by you across workspaces.",
+      "searchPlaceholder": "Search tasks by title or project...",
+      "scopeAll": "All",
+      "scopeAssigned": "Assigned to Me",
+      "scopeCreated": "Created by Me",
+      "allStatuses": "All Statuses",
+      "allPriorities": "All Priorities",
+      "emptyTitle": "No tasks match your filters",
+      "emptyDesc": "Tasks assigned to you or created by you will appear here.",
+      "colTask": "Task",
+      "colProject": "Project",
+      "colPriority": "Priority",
+      "colStatus": "Status",
+      "colDue": "Due Date",
+      "colAction": "Board",
+      "noDueDate": "No due date",
+      "open": "Open"
+    },
+    "team": {
+      "title": "Team & Access",
+      "subtitle": "Manage workspace members and role-based permissions.",
+      "selectWorkspace": "Workspace",
+      "addExistingMember": "Add Existing Member",
+      "membersCount": "members",
+      "colMember": "Member",
+      "colRole": "Role",
+      "colJoined": "Joined",
+      "colActions": "Actions",
+      "remove": "Remove",
+      "removeConfirm": "Remove this member from the workspace?",
+      "emptyWorkspaces": "Create or join a workspace first to view its team.",
+      "you": "You"
+    },
+    "settings": {
+      "title": "Account Settings",
+      "subtitle": "Manage your profile information, security, and workspace preferences.",
+      "profileTitle": "Profile Information",
+      "profileDesc": "Update your display name shown to team members across workspaces.",
+      "nameLabel": "Full Name",
+      "emailLabel": "Email Address",
+      "saveProfile": "Save Changes",
+      "saving": "Saving...",
+      "profileSaved": "Profile updated successfully.",
+      "securityTitle": "Password & Security",
+      "securityDesc": "Update your password to keep your account secure.",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "updatePassword": "Update Password",
+      "updating": "Updating...",
+      "passwordSaved": "Password updated successfully.",
+      "prefsTitle": "Language & Interface",
+      "prefsDesc": "Switch between English (LTR) and Arabic (RTL)."
     }
   }
 }

@@ -41,6 +41,14 @@ describe("Auth Utilities", () => {
     expect(decodedAccess.role).toBe("USER");
     expect(decodedAccess.email).toBe("demo@taskflow.local");
     expect(decodedRefresh.userId).toBe("user-123");
+
+    const secondPair = generateTokens(
+      "user-123",
+      "USER",
+      "demo@taskflow.local",
+    );
+    expect(secondPair.accessToken).not.toBe(accessToken);
+    expect(secondPair.refreshToken).not.toBe(refreshToken);
   });
 });
 
@@ -91,5 +99,19 @@ describe("Validation Schemas", () => {
 
     expect(valid.success).toBe(true);
     expect(invalid.success).toBe(false);
+  });
+
+  it("accepts review status and urgent priority for task creation", () => {
+    const result = createTaskSchema.safeParse({
+      body: {
+        title: "Review release candidate",
+        description: "Confirm the release is ready",
+        priority: "URGENT",
+        status: "IN_REVIEW",
+        projectId: "550e8400-e29b-41d4-a716-446655440000",
+      },
+    });
+
+    expect(result.success).toBe(true);
   });
 });

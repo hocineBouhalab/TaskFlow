@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Circle,
   Clock3,
+  ClipboardCheck,
   Flag,
   FileText,
 } from "lucide-react";
@@ -129,6 +130,12 @@ function TaskDetailsContent({
     TaskPriority,
     { label: string; bg: string; text: string; border: string }
   > = {
+    URGENT: {
+      label: tp("urgent"),
+      bg: "bg-red-500/10",
+      text: "text-red-400",
+      border: "border-red-500/20",
+    },
     HIGH: {
       label: tp("high"),
       bg: "bg-rose-500/10",
@@ -162,6 +169,11 @@ function TaskDetailsContent({
       label: tc("inProgress"),
       icon: <Clock3 className="w-3.5 h-3.5 text-amber-400" />,
       color: "text-amber-300 bg-amber-500/10 border-amber-500/20",
+    },
+    IN_REVIEW: {
+      label: tc("inReview"),
+      icon: <ClipboardCheck className="w-3.5 h-3.5 text-violet-400" />,
+      color: "text-violet-300 bg-violet-500/10 border-violet-500/20",
     },
     DONE: {
       label: tc("done"),

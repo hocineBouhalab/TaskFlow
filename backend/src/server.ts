@@ -9,25 +9,32 @@ import workspaceRouter from "./routes/workspace.router";
 import projectRouter from "./routes/project.router";
 import taskRouter from "./routes/task.router";
 import commentRouter from "./routes/comments.router";
-import { setupSocket } from "./lib/socket";
+import { setupSocket, getAllowedOrigins, getIO } from "./lib/socket";
 import { createServer } from "http";
 import { globalLimiter, authLimiter } from "./middlewares/rateLimiter";
 import healthRouter from "./middlewares/health";
 import requestLogger from "./middlewares/requestLogger";
-
-if (process.env.NODE_ENV !== "test") {
-  // Start background queue worker outside automated test runs
-  void import("./workers/test.worker");
-}
+import { prisma } from "./lib/prisma";
+import { redis } from "./lib/redis";
+import logger from "./lib/logger";
 
 const app = express();
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 setupSocket(httpServer);
+
+const allowedOrigins = getAllowedOrigins();
 
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   }),
 );
@@ -45,11 +52,50 @@ app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/tasks", taskRouter);
 
 app.use(globalErrorHandler);
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5002;
 if (process.env.NODE_ENV !== "test") {
   httpServer.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    logger.info({ port: PORT }, "Server is running");
   });
+
+  let isShuttingDown = false;
+  const gracefulShutdown = async (signal: string) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    logger.info({ signal }, "Graceful shutdown started");
+
+    const forceExitTimer = setTimeout(() => {
+      logger.error({ signal }, "Graceful shutdown timed out");
+      process.exit(1);
+    }, 10_000);
+
+    try {
+      try {
+        await getIO().close();
+      } catch (error) {
+        logger.error({ err: error, signal }, "Socket.IO shutdown failed");
+        process.exitCode = 1;
+      }
+
+      const results = await Promise.allSettled([
+        redis.quit(),
+        prisma.$disconnect(),
+      ]);
+      const failures = results.filter(
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected",
+      );
+      if (failures.length > 0) {
+        logger.error({ signal, failures }, "Graceful shutdown had errors");
+        process.exitCode = 1;
+      }
+    } finally {
+      clearTimeout(forceExitTimer);
+    }
+  };
+
+  process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
 }
 
 export { app, httpServer };

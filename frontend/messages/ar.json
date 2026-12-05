@@ -62,7 +62,11 @@
       "tasks": "المهام",
       "team": "فريق العمل",
       "settings": "الإعدادات",
-      "logout": "تسجيل الخروج"
+      "logout": "تسجيل الخروج",
+      "open": "فتح القائمة الجانبية",
+      "close": "إغلاق القائمة الجانبية",
+      "collapse": "طي القائمة الجانبية",
+      "expand": "توسيع القائمة الجانبية"
     },
     "createModal": {
       "title": "إنشاء مساحة عمل جديدة",
@@ -81,7 +85,7 @@
     "backToWorkspaces": "مساحات العمل",
     "projects": "المشاريع",
     "newProject": "مشروع جديد",
-    "inviteMember": "دعوة عضو",
+    "addExistingMember": "إضافة عضو مسجل",
     "tasksCount": "المهام",
     "openBoard": "لوحة المهام",
     "deleteProject": "حذف المشروع",
@@ -93,9 +97,11 @@
       "completionRate": "نسبة الإنجاز",
       "completed": "المكتملة",
       "inProgress": "قيد التنفيذ",
+      "inReview": "قيد المراجعة",
       "todo": "قيد الانتظار",
       "overdue": "مهام متأخرة",
       "priorityTitle": "توزيع الأولويات",
+      "urgent": "عاجلة",
       "high": "عالية",
       "medium": "متوسطة",
       "low": "منخفضة"
@@ -112,9 +118,9 @@
       "submitting": "جاري الإنشاء...",
       "errorDefault": "فشل إنشاء المشروع، يرجى المحاولة لاحقاً."
     },
-    "inviteMemberModal": {
-      "title": "دعوة عضو للفريق",
-      "subtitle": "أدخل البريد الإلكتروني للمستخدم وحدد دوره في مساحة العمل",
+    "addExistingMemberModal": {
+      "title": "إضافة عضو مسجل",
+      "subtitle": "أضف مستخدماً لديه حساب TaskFlow مسبقاً إلى مساحة العمل",
       "emailLabel": "البريد الإلكتروني",
       "emailPlaceholder": "colleague@company.com",
       "roleLabel": "الدور في مساحة العمل",
@@ -136,9 +142,11 @@
     "columns": {
       "todo": "قيد الانتظار",
       "inProgress": "قيد التنفيذ",
+      "inReview": "قيد المراجعة",
       "done": "مكتملة"
     },
     "priorities": {
+      "urgent": "عاجلة",
       "high": "عالية",
       "medium": "متوسطة",
       "low": "منخفضة"
@@ -303,6 +311,86 @@
       "tagline": "منصة عملية وبسيطة لإدارة المهام ومشاريع فرق العمل.",
       "rights": "جميع الحقوق محفوظة © 2026 TaskFlow.",
       "quickLinks": "روابط سريعة"
+    }
+  },
+  "DashboardPages": {
+    "overview": {
+      "workspacesCount": "مساحات العمل",
+      "openTasks": "مهام مفتوحة",
+      "inProgress": "قيد التنفيذ",
+      "completedTasks": "مهام مكتملة",
+      "recentTasks": "مهامي النشطة",
+      "viewAllTasks": "عرض كل المهام",
+      "noActiveTasks": "لا توجد مهام نشطة مسندة إليك حاليًا.",
+      "workspacesSection": "مساحات العمل الخاصة بك"
+    },
+    "projects": {
+      "title": "المشاريع",
+      "subtitle": "استعرض جميع مشاريعك وانتقل مباشرة إلى لوحة المهام.",
+      "searchPlaceholder": "ابحث في المشاريع...",
+      "allWorkspaces": "كل المساحات",
+      "newProject": "مشروع جديد",
+      "selectWorkspace": "مساحة العمل",
+      "emptyTitle": "لا توجد مشاريع مطابقة",
+      "emptyDesc": "أنشئ مشروعًا داخل إحدى مساحات العمل للبدء في تتبع المهام.",
+      "openBoard": "فتح اللوحة",
+      "tasksLabel": "مهام",
+      "workspaceLabel": "المساحة"
+    },
+    "tasks": {
+      "title": "مهامي",
+      "subtitle": "تابع المهام المسندة إليك أو التي أنشأتها عبر جميع مساحات العمل.",
+      "searchPlaceholder": "ابحث بعنوان المهمة أو المشروع...",
+      "scopeAll": "الكل",
+      "scopeAssigned": "المسندة إليّ",
+      "scopeCreated": "التي أنشأتها",
+      "allStatuses": "كل الحالات",
+      "allPriorities": "كل الأولويات",
+      "emptyTitle": "لا توجد مهام مطابقة للتصفية",
+      "emptyDesc": "المهام المسندة إليك أو التي أنشأتها ستظهر هنا.",
+      "colTask": "المهمة",
+      "colProject": "المشروع",
+      "colPriority": "الأولوية",
+      "colStatus": "الحالة",
+      "colDue": "تاريخ التسليم",
+      "colAction": "اللوحة",
+      "noDueDate": "غير محدد",
+      "open": "فتح"
+    },
+    "team": {
+      "title": "فريق العمل والصلاحيات",
+      "subtitle": "إدارة أعضاء مساحات العمل والأدوار الوظيفية.",
+      "selectWorkspace": "مساحة العمل",
+      "addExistingMember": "إضافة عضو مسجل",
+      "membersCount": "عضو",
+      "colMember": "العضو",
+      "colRole": "الدور",
+      "colJoined": "تاريخ الانضمام",
+      "colActions": "إجراءات",
+      "remove": "إزالة",
+      "removeConfirm": "هل أنت متأكد من إزالة هذا العضو من مساحة العمل؟",
+      "emptyWorkspaces": "أنشئ مساحة عمل أولًا لإدارة أعضاء الفريق.",
+      "you": "أنت"
+    },
+    "settings": {
+      "title": "إعدادات الحساب",
+      "subtitle": "تحديث بياناتك الشخصية، كلمة المرور، ولغة الواجهة.",
+      "profileTitle": "المعلومات الشخصية",
+      "profileDesc": "عدّل اسم العرض الظاهر لزملائك داخل مساحات العمل.",
+      "nameLabel": "الاسم الكامل",
+      "emailLabel": "البريد الإلكتروني",
+      "saveProfile": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "profileSaved": "تم تحديث البيانات بنجاح.",
+      "securityTitle": "كلمة المرور والأمان",
+      "securityDesc": "حدّث كلمة المرور الخاصة بك للحفاظ على أمان حسابك.",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "updatePassword": "تحديث كلمة المرور",
+      "updating": "جاري التحديث...",
+      "passwordSaved": "تم تغيير كلمة المرور بنجاح.",
+      "prefsTitle": "اللغة والواجهة",
+      "prefsDesc": "التبديل السريع بين العربية (RTL) والإنجليزية (LTR)."
     }
   }
 }

@@ -193,6 +193,7 @@ function EditTaskForm({
                 <option value="LOW">{tp("low")}</option>
                 <option value="MEDIUM">{tp("medium")}</option>
                 <option value="HIGH">{tp("high")}</option>
+                <option value="URGENT">{tp("urgent")}</option>
               </select>
             </div>
 
@@ -208,6 +209,7 @@ function EditTaskForm({
               >
                 <option value="TODO">{ts("todo")}</option>
                 <option value="IN_PROGRESS">{ts("inProgress")}</option>
+                <option value="IN_REVIEW">{ts("inReview")}</option>
                 <option value="DONE">{ts("done")}</option>
               </select>
             </div>

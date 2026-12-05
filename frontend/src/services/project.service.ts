@@ -20,7 +20,23 @@ export interface ProjectDetails extends Project {
   };
 }
 
+export interface MyProject extends Project {
+  workspace: {
+    id: string;
+    name: string;
+  };
+  userRole: "WORKSPACE_ADMIN" | "PROJECT_MANAGER" | "MEMBER";
+}
+
 export const projectService = {
+  getMyProjects: async (): Promise<MyProject[]> => {
+    const response = await apiClient.get<{
+      status: string;
+      data: MyProject[];
+    }>("/projects/me");
+    return response.data.data;
+  },
+
   createProject: async (data: CreateProjectInput): Promise<Project> => {
     const response = await apiClient.post<{ status: string; data: Project }>(
       "/projects/create",

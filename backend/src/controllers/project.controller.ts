@@ -2,6 +2,7 @@ import { prisma } from "../lib/prisma";
 import { Request, Response, NextFunction } from "express";
 import appError from "../utils/appError";
 import logger from "../lib/logger";
+import { redis } from "../lib/redis";
 import { WorkspaceRole } from "@prisma/client";
 
 const createProject = async (
@@ -288,6 +289,8 @@ const deleteProject = async (
       }),
     ]);
 
+    await redis.del(`analytics:${project.workspaceId}`).catch(() => {});
+
     logger.info(
       {
         projectId: (req.params as Record<string, string>).projectId,
@@ -306,4 +309,60 @@ const deleteProject = async (
   }
 };
 
-export { createProject, getWorkspaceProjects, getProjectById, deleteProject };
+const getMyProjects = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return next(new appError("Unauthorized", 401));
+    }
+
+    const memberships = await prisma.workspaceMember.findMany({
+      where: { userId },
+      select: { workspaceId: true, role: true },
+    });
+
+    if (memberships.length === 0) {
+      return res.status(200).json({ status: "success", data: [] });
+    }
+
+    const roleByWorkspace = new Map(
+      memberships.map((m) => [m.workspaceId, m.role]),
+    );
+
+    const projects = await prisma.project.findMany({
+      where: {
+        workspaceId: { in: memberships.map((m) => m.workspaceId) },
+      },
+      include: {
+        workspace: { select: { id: true, name: true } },
+        _count: { select: { tasks: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const enriched = projects.map((p) => ({
+      ...p,
+      userRole: roleByWorkspace.get(p.workspaceId) || WorkspaceRole.MEMBER,
+    }));
+
+    res.status(200).json({
+      status: "success",
+      data: enriched,
+    });
+  } catch (error: Error | any) {
+    logger.error(error, "Error fetching user projects");
+    next(new appError("something went wrong", 500));
+  }
+};
+
+export {
+  createProject,
+  getWorkspaceProjects,
+  getProjectById,
+  deleteProject,
+  getMyProjects,
+};

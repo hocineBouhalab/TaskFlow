@@ -6,20 +6,20 @@ import { dashboardService } from "@/services/dashboard.service";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { X, Mail, Shield, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
-interface InviteMemberModalProps {
+interface AddExistingMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
   workspaceId: string;
 }
 
-export default function InviteMemberModal({
+export default function AddExistingMemberModal({
   isOpen,
   onClose,
   onSuccess,
   workspaceId,
-}: InviteMemberModalProps) {
-  const t = useTranslations("WorkspacePage.inviteMemberModal");
+}: AddExistingMemberModalProps) {
+  const t = useTranslations("WorkspacePage.addExistingMemberModal");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("MEMBER");
   const [isLoading, setIsLoading] = useState(false);

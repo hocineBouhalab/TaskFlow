@@ -259,11 +259,7 @@ const getWorkspaceMembers = async (
       },
     });
 
-    if (
-      !isMember ||
-      (isMember.role !== WorkspaceRole.WORKSPACE_ADMIN &&
-        isMember.role !== WorkspaceRole.PROJECT_MANAGER)
-    ) {
+    if (!isMember) {
       return next(new appError("You are not a member of this workspace", 403));
     }
 
@@ -279,6 +275,7 @@ const getWorkspaceMembers = async (
           },
         },
       },
+      orderBy: { joinedAt: "asc" },
     });
 
     res.status(200).json({
@@ -291,9 +288,141 @@ const getWorkspaceMembers = async (
   }
 };
 
+const updateWorkspaceMemberRole = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { workspaceId, memberId } = req.params as Record<string, string>;
+    const { role } = req.body as { role: WorkspaceRole };
+    const currentUser = req.user?.id;
+
+    if (!currentUser) {
+      return next(new appError("Unauthorized", 401));
+    }
+
+    const requesterMembership = await prisma.workspaceMember.findUnique({
+      where: {
+        userId_workspaceId: { userId: currentUser, workspaceId },
+      },
+    });
+
+    if (
+      !requesterMembership ||
+      requesterMembership.role !== WorkspaceRole.WORKSPACE_ADMIN
+    ) {
+      return next(
+        new appError("Only workspace admins can update member roles", 403),
+      );
+    }
+
+    const targetMember = await prisma.workspaceMember.findUnique({
+      where: { id: memberId },
+    });
+
+    if (!targetMember || targetMember.workspaceId !== workspaceId) {
+      return next(new appError("Member not found in this workspace", 404));
+    }
+
+    if (
+      targetMember.role === WorkspaceRole.WORKSPACE_ADMIN &&
+      role !== WorkspaceRole.WORKSPACE_ADMIN
+    ) {
+      const adminCount = await prisma.workspaceMember.count({
+        where: { workspaceId, role: WorkspaceRole.WORKSPACE_ADMIN },
+      });
+      if (adminCount <= 1) {
+        return next(
+          new appError("Cannot demote the only workspace admin", 400),
+        );
+      }
+    }
+
+    const updated = await prisma.workspaceMember.update({
+      where: { id: memberId },
+      data: { role },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true, role: true },
+        },
+      },
+    });
+
+    res.status(200).json({
+      status: "success",
+      data: updated,
+    });
+  } catch (error: Error | any) {
+    logger.error(error, "Error updating member role");
+    next(new appError("something went wrong", 500));
+  }
+};
+
+const removeWorkspaceMember = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { workspaceId, memberId } = req.params as Record<string, string>;
+    const currentUser = req.user?.id;
+
+    if (!currentUser) {
+      return next(new appError("Unauthorized", 401));
+    }
+
+    const requesterMembership = await prisma.workspaceMember.findUnique({
+      where: {
+        userId_workspaceId: { userId: currentUser, workspaceId },
+      },
+    });
+
+    if (
+      !requesterMembership ||
+      requesterMembership.role !== WorkspaceRole.WORKSPACE_ADMIN
+    ) {
+      return next(
+        new appError("Only workspace admins can remove members", 403),
+      );
+    }
+
+    const targetMember = await prisma.workspaceMember.findUnique({
+      where: { id: memberId },
+    });
+
+    if (!targetMember || targetMember.workspaceId !== workspaceId) {
+      return next(new appError("Member not found in this workspace", 404));
+    }
+
+    if (targetMember.role === WorkspaceRole.WORKSPACE_ADMIN) {
+      const adminCount = await prisma.workspaceMember.count({
+        where: { workspaceId, role: WorkspaceRole.WORKSPACE_ADMIN },
+      });
+      if (adminCount <= 1) {
+        return next(
+          new appError("Cannot remove the only workspace admin", 400),
+        );
+      }
+    }
+
+    await prisma.workspaceMember.delete({ where: { id: memberId } });
+
+    res.status(200).json({
+      status: "success",
+      data: null,
+    });
+  } catch (error: Error | any) {
+    logger.error(error, "Error removing workspace member");
+    next(new appError("something went wrong", 500));
+  }
+};
+
 export {
   createWorkspace,
   getMyWorkspace,
   addMemberToWorkspace,
   getWorkspaceMembers,
+  updateWorkspaceMemberRole,
+  removeWorkspaceMember,
 };

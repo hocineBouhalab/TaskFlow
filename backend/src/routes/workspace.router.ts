@@ -4,11 +4,17 @@ import {
   createWorkspace,
   getMyWorkspace,
   getWorkspaceMembers,
+  updateWorkspaceMemberRole,
+  removeWorkspaceMember,
 } from "../controllers/workspace.controller";
 import { getWorkspaceAnalytics } from "../controllers/analytics.controller";
 import protect from "../middlewares/auth";
 import asyncHandler from "../utils/assyncWrapper";
-import { createWorkspaceSchema } from "../schemas/workspace";
+import {
+  createWorkspaceSchema,
+  addMemberSchema,
+  updateMemberRoleSchema,
+} from "../schemas/workspace";
 import { validate } from "../middlewares/validate";
 
 const router = Router();
@@ -22,6 +28,7 @@ router.post(
 router.get("/me", protect, asyncHandler(getMyWorkspace));
 router.post(
   "/:workspaceId/members",
+  validate(addMemberSchema),
   protect,
   asyncHandler(addMemberToWorkspace),
 );
@@ -29,6 +36,17 @@ router.get(
   "/:workspaceId/members",
   protect,
   asyncHandler(getWorkspaceMembers),
+);
+router.patch(
+  "/:workspaceId/members/:memberId",
+  validate(updateMemberRoleSchema),
+  protect,
+  asyncHandler(updateWorkspaceMemberRole),
+);
+router.delete(
+  "/:workspaceId/members/:memberId",
+  protect,
+  asyncHandler(removeWorkspaceMember),
 );
 router.get(
   "/:workspaceId/analytics",

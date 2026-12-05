@@ -98,4 +98,16 @@ describe("Frontend Form Validation Schemas", () => {
       }).success,
     ).toBe(true);
   });
+
+  it("accepts review status and urgent priority in task payloads", () => {
+    expect(
+      createTaskSchema.safeParse({
+        title: "Review release candidate",
+        description: "Confirm the release is ready",
+        priority: "URGENT",
+        status: "IN_REVIEW",
+        projectId: "550e8400-e29b-41d4-a716-446655440000",
+      }).success,
+    ).toBe(true);
+  });
 });

@@ -1,23 +1,33 @@
 import { Server as httpServer } from "http";
 import { Server, Socket } from "socket.io";
 import jwt from "jsonwebtoken";
+import { prisma } from "./prisma";
+import { jwtAccessSecret } from "./secrets";
+import { z } from "zod";
+import logger from "./logger";
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;
 }
 
-interface DecodedToken {
-  userId: string;
-  role: string;
-  email: string;
-}
+const workspaceIdSchema = z.string().uuid();
+
+export const getAllowedOrigins = (): string[] => {
+  const raw = process.env.CLIENT_URL || "http://localhost:3000";
+  return raw
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+};
 
 let io: Server;
 
 const setupSocket = (httpServer: httpServer) => {
+  const allowedOrigins = getAllowedOrigins();
+
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL,
+      origin: allowedOrigins,
       methods: ["GET", "POST"],
       credentials: true,
     },
@@ -42,10 +52,7 @@ const setupSocket = (httpServer: httpServer) => {
     }
 
     try {
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_ACCESS_SECRET || "fallback_secret",
-      ) as { userId: string };
+      const decoded = jwt.verify(token, jwtAccessSecret) as { userId: string };
 
       socket.userId = decoded.userId;
       next();
@@ -57,17 +64,62 @@ const setupSocket = (httpServer: httpServer) => {
   io.on("connection", (socket: AuthenticatedSocket) => {
     console.log(`⚡ Socket Connected: User ${socket.userId}`);
 
-    socket.on("join_workspace", (workspaceId: string) => {
-      socket.join(`workspace:${workspaceId}`);
-    });
+    socket.on(
+      "join_workspace",
+      async (
+        workspaceId: unknown,
+        acknowledge?: (result: { joined: boolean }) => void,
+      ) => {
+        const reply =
+          typeof acknowledge === "function" ? acknowledge : () => {};
+        const parsedWorkspaceId = workspaceIdSchema.safeParse(workspaceId);
+        if (
+          !socket.userId ||
+          !parsedWorkspaceId.success
+        ) {
+          reply({ joined: false });
+          return;
+        }
 
-    socket.on("leave_workspace", (workspaceId: string) => {
-      socket.leave(`workspace:${workspaceId}`);
+        const validatedWorkspaceId = parsedWorkspaceId.data;
+        try {
+          const membership = await prisma.workspaceMember.findUnique({
+            where: {
+              userId_workspaceId: {
+                userId: socket.userId,
+                workspaceId: validatedWorkspaceId,
+              },
+            },
+            select: { id: true },
+          });
+          if (!membership) {
+            reply({ joined: false });
+            return;
+          }
+
+          await socket.join(`workspace:${validatedWorkspaceId}`);
+          reply({ joined: true });
+        } catch (error) {
+          logger.error(
+            { err: error, userId: socket.userId, workspaceId: validatedWorkspaceId },
+            "Workspace socket membership check failed",
+          );
+          reply({ joined: false });
+        }
+      },
+    );
+
+    socket.on("leave_workspace", (workspaceId: unknown) => {
+      if (workspaceIdSchema.safeParse(workspaceId).success) {
+        socket.leave(`workspace:${workspaceId}`);
+      }
     });
 
     socket.on("disconnect", () => {
-      console.log(`❌ Socket Disconnected`);
+      logger.info({ userId: socket.userId }, "Socket disconnected");
     });
+
+    logger.info({ userId: socket.userId }, "Socket connected");
   });
 
   return io;

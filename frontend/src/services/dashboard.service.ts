@@ -19,10 +19,12 @@ export interface WorkspaceAnalytics {
     totalTasks: number;
     completedTasks: number;
     inProgressTasks: number;
+    inReviewTasks: number;
     todoTasks: number;
     completionRate: number;
   };
   priorityBreakdown: {
+    URGENT: number;
     HIGH: number;
     MEDIUM: number;
     LOW: number;
@@ -76,6 +78,25 @@ export const dashboardService = {
     }>(`/workspaces/${workspaceId}/members`);
     return response.data.data;
   },
+
+  updateMemberRole: async (
+    workspaceId: string,
+    memberId: string,
+    role: "WORKSPACE_ADMIN" | "PROJECT_MANAGER" | "MEMBER"
+  ): Promise<WorkspaceMemberItem> => {
+    const response = await apiClient.patch<{
+      status: string;
+      data: WorkspaceMemberItem;
+    }>(`/workspaces/${workspaceId}/members/${memberId}`, { role });
+    return response.data.data;
+  },
+
+  removeMember: async (
+    workspaceId: string,
+    memberId: string
+  ): Promise<void> => {
+    await apiClient.delete(`/workspaces/${workspaceId}/members/${memberId}`);
+  },
 };
 
 export interface WorkspaceMemberItem {
@@ -83,6 +104,7 @@ export interface WorkspaceMemberItem {
   userId: string;
   workspaceId: string;
   role: "WORKSPACE_ADMIN" | "PROJECT_MANAGER" | "MEMBER";
+  joinedAt?: string;
   user: {
     id: string;
     name: string;

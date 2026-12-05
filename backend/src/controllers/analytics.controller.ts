@@ -14,14 +14,6 @@ export const getWorkspaceAnalytics = async (
     const userId = req.user?.id;
     const cacheKey = `analytics:${workspaceId}`;
 
-    const cachedAnalytics = await redis.get(cacheKey);
-    if (cachedAnalytics) {
-      return res.status(200).json({
-        status: "success",
-        data: JSON.parse(cachedAnalytics),
-      });
-    }
-
     const isMember = await prisma.workspaceMember.findUnique({
       where: {
         userId_workspaceId: {
@@ -35,6 +27,14 @@ export const getWorkspaceAnalytics = async (
       return next(
         new appError("غير مصرح لك بالوصول لإحصائيات مساحة العمل هذه", 403),
       );
+    }
+
+    const cachedAnalytics = await redis.get(cacheKey);
+    if (cachedAnalytics) {
+      return res.status(200).json({
+        status: "success",
+        data: JSON.parse(cachedAnalytics),
+      });
     }
 
     const projects = await prisma.project.findMany({
@@ -52,10 +52,11 @@ export const getWorkspaceAnalytics = async (
             totalTasks: 0,
             completedTasks: 0,
             inProgressTasks: 0,
+            inReviewTasks: 0,
             todoTasks: 0,
             completionRate: 0,
           },
-          priorityBreakdown: { HIGH: 0, MEDIUM: 0, LOW: 0 },
+          priorityBreakdown: { URGENT: 0, HIGH: 0, MEDIUM: 0, LOW: 0 },
           overdueTasksCount: 0,
         },
       });
@@ -107,10 +108,12 @@ export const getWorkspaceAnalytics = async (
         totalTasks,
         completedTasks,
         inProgressTasks: statusMap["IN_PROGRESS"] || 0,
+        inReviewTasks: statusMap["IN_REVIEW"] || 0,
         todoTasks: statusMap["TODO"] || 0,
         completionRate,
       },
       priorityBreakdown: {
+        URGENT: priorityMap["URGENT"] || 0,
         HIGH: priorityMap["HIGH"] || 0,
         MEDIUM: priorityMap["MEDIUM"] || 0,
         LOW: priorityMap["LOW"] || 0,

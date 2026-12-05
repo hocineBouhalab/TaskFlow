@@ -39,7 +39,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`min-h-screen bg-[#08090E] text-slate-100 flex flex-row ${isRtl ? "rtl" : "ltr"}`}
+      className={`min-h-screen bg-[#09090B] text-zinc-100 flex flex-row ${isRtl ? "rtl" : "ltr"}`}
       dir={isRtl ? "rtl" : "ltr"}
     >
       <DashboardSidebar />
@@ -56,8 +56,8 @@ export default function DashboardLayout({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#08090E] text-slate-100 flex items-center justify-center">
-          <div className="h-8 w-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+        <div className="min-h-screen bg-[#09090B] text-zinc-100 flex items-center justify-center">
+          <div className="h-7 w-7 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
         </div>
       }
     >

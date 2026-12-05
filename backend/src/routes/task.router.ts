@@ -4,6 +4,7 @@ import {
   getProjectTasks,
   updateTask,
   deleteTask,
+  getMyTasks,
 } from "../controllers/task.controller";
 import asyncHandler from "../utils/assyncWrapper";
 import protect from "../middlewares/auth";
@@ -12,6 +13,7 @@ import { createTaskSchema, updateTaskSchema } from "../schemas/task.schema";
 
 const taskRouter = Router();
 
+taskRouter.get("/me", protect, asyncHandler(getMyTasks));
 taskRouter.post(
   "/create",
   validate(createTaskSchema),

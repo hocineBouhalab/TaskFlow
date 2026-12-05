@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useParams } from "next/navigation";
@@ -11,11 +11,10 @@ import {
 } from "@/services/dashboard.service";
 import { projectService, Project } from "@/services/project.service";
 import { getApiErrorMessage } from "@/lib/api-client";
-import LocaleSwitcher from "@/components/LocaleSwitcher";
 import AnalyticsOverview from "@/components/dashboard/AnalyticsOverview";
 import ProjectCard from "@/components/dashboard/ProjectCard";
 import CreateProjectModal from "@/components/dashboard/CreateProjectModal";
-import InviteMemberModal from "@/components/dashboard/InviteMemberModal";
+import AddExistingMemberModal from "@/components/dashboard/AddExistingMemberModal";
 import {
   Layers,
   Plus,
@@ -45,11 +44,6 @@ export default function WorkspaceDetailPage() {
 
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const [isInviteMemberOpen, setIsInviteMemberOpen] = useState(false);
-  const currentYear = useSyncExternalStore(
-    () => () => {},
-    () => new Date().getFullYear(),
-    () => 2026,
-  );
 
   // 1. Fetch current workspace info
   const loadWorkspace = useCallback(async () => {
@@ -175,55 +169,46 @@ export default function WorkspaceDetailPage() {
   const isManager = workspace?.role === "PROJECT_MANAGER";
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-[#08090e] text-slate-100 selection:bg-indigo-500/20">
+    <div className="min-h-screen w-full bg-[#09090B] text-zinc-100">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.06] bg-[#08090e]/80 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Breadcrumb Navigation */}
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-20 w-full border-b border-zinc-800/80 bg-[#09090B]/95">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between ps-14 lg:ps-8">
+          <div className="flex items-center gap-2.5 text-xs">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
+              className="flex items-center gap-2 font-medium text-zinc-400 hover:text-white transition-colors"
             >
-              <div className="h-7 w-7 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
-                <Layers className="h-3.5 w-3.5 text-indigo-400" />
-              </div>
+              <Layers className="h-3.5 w-3.5 text-blue-400" />
               <span>{t("backToWorkspaces")}</span>
             </Link>
 
-            <span className="text-slate-600">/</span>
+            <span className="text-zinc-600">/</span>
 
-            <span className="text-xs font-bold text-slate-200 truncate max-w-[180px] sm:max-w-xs">
+            <span className="font-semibold text-zinc-200 truncate max-w-[180px] sm:max-w-xs">
               {workspace?.name || (loadingWorkspace ? "..." : "")}
             </span>
-          </div>
-
-          {/* Right Action Menu */}
-          <div className="flex items-center gap-3">
-            <LocaleSwitcher />
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* Workspace Title & Controls Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-800/80">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {workspace?.name}
               </h1>
 
-              {/* Role Badge */}
               {workspace && (
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${
                     isAdmin
-                      ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/25"
                       : isManager
-                        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                        : "bg-slate-700/40 text-slate-300 border-slate-600/40"
+                        ? "bg-amber-500/10 text-amber-400 border-amber-500/25"
+                        : "bg-zinc-800 text-zinc-300 border-zinc-700"
                   }`}
                 >
                   {isAdmin ? (
@@ -242,27 +227,26 @@ export default function WorkspaceDetailPage() {
               )}
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
               {workspace?.description || tDash("noDescription")}
             </p>
           </div>
 
-          {/* Action Buttons (Admins & Managers) */}
           <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
             {isAdmin && (
               <button
                 onClick={() => setIsInviteMemberOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 font-semibold text-xs text-slate-200 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111114] hover:bg-zinc-800 border border-zinc-800 font-semibold text-xs text-zinc-200 transition-colors cursor-pointer"
               >
-                <UserPlus className="w-4 h-4 text-slate-400" />
-                <span>{t("inviteMember")}</span>
+                <UserPlus className="w-4 h-4 text-zinc-400" />
+                <span>{t("addExistingMember")}</span>
               </button>
             )}
 
             {(isAdmin || isManager) && (
               <button
                 onClick={() => setIsCreateProjectOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] font-semibold text-xs text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-xs text-white transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t("newProject")}</span>
@@ -280,7 +264,7 @@ export default function WorkspaceDetailPage() {
             </div>
             <button
               onClick={loadAll}
-              className="inline-flex items-center gap-1 font-semibold text-rose-400 hover:text-rose-300 underline"
+              className="inline-flex items-center gap-1 font-semibold text-rose-400 hover:text-rose-300 underline cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>إعادة المحاولة</span>
@@ -294,52 +278,50 @@ export default function WorkspaceDetailPage() {
         </section>
 
         {/* Section 2: Projects Grid */}
-        <section className="space-y-4 pt-2">
+        <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <h2 className="text-lg font-bold text-white tracking-tight">
+              <h2 className="text-sm font-semibold text-zinc-200">
                 {t("projects")}
               </h2>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-400 border border-white/[0.08]">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-400 border border-zinc-800 tabular-nums">
                 {projects.length}
               </span>
             </div>
           </div>
 
-          {/* Projects Loading State */}
           {loadingProjects && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="rounded-2xl bg-[#0e111a]/60 border border-white/[0.06] p-6 space-y-4"
+                  className="rounded-xl bg-[#111114] border border-zinc-800/80 p-5 space-y-4"
                 >
-                  <div className="h-5 w-36 bg-white/10 rounded-md" />
-                  <div className="h-4 w-full bg-white/5 rounded" />
-                  <div className="h-8 w-24 bg-white/10 rounded-lg pt-4" />
+                  <div className="h-5 w-36 bg-zinc-800 rounded-md" />
+                  <div className="h-4 w-full bg-zinc-900 rounded" />
+                  <div className="h-8 w-24 bg-zinc-800 rounded-lg pt-4" />
                 </div>
               ))}
             </div>
           )}
 
-          {/* Empty Projects State */}
           {!loadingProjects && projects.length === 0 && (
-            <div className="rounded-2xl bg-[#0e111a]/60 border border-white/[0.08] p-10 text-center space-y-4 max-w-md mx-auto my-8 backdrop-blur-xl">
-              <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mx-auto">
-                <FolderPlus className="w-6 h-6" />
+            <div className="rounded-xl bg-[#111114] border border-zinc-800/90 p-10 text-center space-y-4 max-w-md mx-auto my-8">
+              <div className="h-11 w-11 rounded-xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mx-auto">
+                <FolderPlus className="w-5 h-5" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-base font-semibold text-white">
                   {t("emptyProjects")}
                 </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   {t("emptyProjectsDesc")}
                 </p>
               </div>
               {(isAdmin || isManager) && (
                 <button
                   onClick={() => setIsCreateProjectOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-xs text-white transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-xs text-white transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{t("createFirstProject")}</span>
@@ -348,9 +330,8 @@ export default function WorkspaceDetailPage() {
             </div>
           )}
 
-          {/* Projects Cards Grid */}
           {!loadingProjects && projects.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {projects.map((project) => (
                 <ProjectCard
                   key={project.id}
@@ -361,20 +342,19 @@ export default function WorkspaceDetailPage() {
                 />
               ))}
 
-              {/* Dashed Add Project Card (Admins / Managers) */}
               {(isAdmin || isManager) && (
                 <button
                   onClick={() => setIsCreateProjectOpen(true)}
-                  className="rounded-2xl border-2 border-dashed border-white/[0.1] hover:border-indigo-500/40 bg-white/[0.01] hover:bg-white/[0.03] p-6 flex flex-col items-center justify-center text-center gap-3 transition-all duration-200 cursor-pointer group min-h-[190px]"
+                  className="rounded-xl border border-dashed border-zinc-800 hover:border-zinc-600 bg-[#0C0C0F] hover:bg-[#111114] p-6 flex flex-col items-center justify-center text-center gap-2.5 transition-colors cursor-pointer group min-h-[176px]"
                 >
-                  <div className="h-10 w-10 rounded-xl bg-white/[0.04] group-hover:bg-indigo-500/15 border border-white/[0.08] group-hover:border-indigo-500/30 flex items-center justify-center text-slate-400 group-hover:text-indigo-400 transition-colors">
-                    <Plus className="w-5 h-5" />
+                  <div className="h-9 w-9 rounded-lg bg-zinc-900 border border-zinc-800 group-hover:border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-white transition-colors">
+                    <Plus className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-200 group-hover:text-white transition-colors">
+                    <h4 className="text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors">
                       {t("newProject")}
                     </h4>
-                    <p className="text-xs text-slate-500 mt-1 max-w-[200px]">
+                    <p className="text-xs text-zinc-500 mt-1 max-w-[200px]">
                       {t("createProjectModal.subtitle")}
                     </p>
                   </div>
@@ -383,12 +363,7 @@ export default function WorkspaceDetailPage() {
             </div>
           )}
         </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full py-6 text-center text-[11px] text-slate-500 border-t border-white/[0.04]">
-        © {currentYear} TaskFlow. All rights reserved.
-      </footer>
+      </div>
 
       {/* Modals */}
       <CreateProjectModal
@@ -401,7 +376,7 @@ export default function WorkspaceDetailPage() {
         workspaceId={workspaceId}
       />
 
-      <InviteMemberModal
+      <AddExistingMemberModal
         isOpen={isInviteMemberOpen}
         onClose={() => setIsInviteMemberOpen(false)}
         onSuccess={() => {

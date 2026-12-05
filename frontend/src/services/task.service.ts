@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 
-export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 export interface TaskUser {
   id: string;
@@ -49,7 +49,38 @@ export interface TaskFilterParams {
   priority?: TaskPriority;
 }
 
+export interface MyTask extends Task {
+  project: {
+    id: string;
+    name: string;
+    workspaceId: string;
+    workspace: {
+      id: string;
+      name: string;
+    };
+  };
+}
+
+export interface MyTasksFilterParams extends TaskFilterParams {
+  scope?: "all" | "assigned" | "created";
+}
+
 export const taskService = {
+  getMyTasks: async (filters?: MyTasksFilterParams): Promise<MyTask[]> => {
+    const params = new URLSearchParams();
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.priority) params.append("priority", filters.priority);
+    if (filters?.scope) params.append("scope", filters.scope);
+
+    const queryString = params.toString() ? `?${params.toString()}` : "";
+    const response = await apiClient.get<{
+      status: string;
+      data: { tasks: MyTask[] };
+    }>(`/tasks/me${queryString}`);
+
+    return response.data.data.tasks;
+  },
+
   getProjectTasks: async (
     projectId: string,
     filters?: TaskFilterParams,

@@ -270,13 +270,25 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
     }
 
-    if (
-      existingMember.role !== WorkspaceRole.WORKSPACE_ADMIN &&
-      existingMember.role !== WorkspaceRole.PROJECT_MANAGER
-    ) {
-      return next(
-        new appError("you don't have permission to update task", 403),
-      );
+    const isManagerOrAdmin =
+      existingMember.role === WorkspaceRole.WORKSPACE_ADMIN ||
+      existingMember.role === WorkspaceRole.PROJECT_MANAGER;
+    const isTaskOwnerOrAssignee =
+      existingTask.creatorId === userId || existingTask.assigneeId === userId;
+
+    const hasNonStatusUpdates =
+      title !== undefined ||
+      description !== undefined ||
+      priority !== undefined ||
+      dueDate !== undefined ||
+      assigneeId !== undefined;
+
+    if (!isManagerOrAdmin) {
+      if (!isTaskOwnerOrAssignee || hasNonStatusUpdates) {
+        return next(
+          new appError("you don't have permission to update task", 403),
+        );
+      }
     }
 
     const updatedTask = await prisma.task.update({
@@ -427,4 +439,66 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-export { createTask, getProjectTasks, updateTask, deleteTask };
+const getMyTasks = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id;
+    const { status, priority, scope } = req.query;
+
+    if (!userId) {
+      return next(new appError("Unauthorized", 401));
+    }
+
+    const memberships = await prisma.workspaceMember.findMany({
+      where: { userId },
+      select: { workspaceId: true },
+    });
+
+    if (memberships.length === 0) {
+      return res.status(200).json({ status: "success", data: { tasks: [] } });
+    }
+
+    const workspaceIds = memberships.map((m) => m.workspaceId);
+    const scopeFilter =
+      scope === "assigned"
+        ? { assigneeId: userId }
+        : scope === "created"
+          ? { creatorId: userId }
+          : { OR: [{ assigneeId: userId }, { creatorId: userId }] };
+
+    const whereClause: Record<string, unknown> = {
+      project: { workspaceId: { in: workspaceIds } },
+      ...scopeFilter,
+    };
+    if (status) whereClause.status = status as string;
+    if (priority) whereClause.priority = priority as string;
+
+    const tasks = await prisma.task.findMany({
+      where: whereClause,
+      include: {
+        project: {
+          select: {
+            id: true,
+            name: true,
+            workspaceId: true,
+            workspace: { select: { id: true, name: true } },
+          },
+        },
+        assignee: { select: { id: true, name: true, email: true } },
+        creator: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+    });
+
+    res.status(200).json({
+      status: "success",
+      data: {
+        tasks,
+      },
+    });
+  } catch (error: Error | any) {
+    logger.error(error, "Error getting user tasks");
+    next(new appError("something went wrong", 500));
+  }
+};
+
+export { createTask, getProjectTasks, updateTask, deleteTask, getMyTasks };

@@ -50,7 +50,7 @@ export default function TaskCard({
 
   const isAuthorizedToMove = isManagerOrAdmin || isAssignee || isCreator;
   const canDelete = isManagerOrAdmin || isCreator;
-  const canEdit = isAuthorizedToMove;
+  const canEdit = isManagerOrAdmin;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -67,6 +67,12 @@ export default function TaskCard({
     TaskPriority,
     { label: string; bg: string; text: string; border: string }
   > = {
+    URGENT: {
+      label: t("priorities.urgent"),
+      bg: "bg-red-500/10",
+      text: "text-red-400",
+      border: "border-red-500/20",
+    },
     HIGH: {
       label: t("priorities.high"),
       bg: "bg-rose-500/10",
@@ -107,18 +113,26 @@ export default function TaskCard({
 
   const nextStatusMap: Record<TaskStatus, TaskStatus | null> = {
     TODO: "IN_PROGRESS",
-    IN_PROGRESS: "DONE",
+    IN_PROGRESS: "IN_REVIEW",
+    IN_REVIEW: "DONE",
     DONE: null,
   };
 
   const prevStatusMap: Record<TaskStatus, TaskStatus | null> = {
     TODO: null,
     IN_PROGRESS: "TODO",
-    DONE: "IN_PROGRESS",
+    IN_REVIEW: "IN_PROGRESS",
+    DONE: "IN_REVIEW",
   };
 
   const nextStatus = nextStatusMap[task.status];
   const prevStatus = prevStatusMap[task.status];
+  const statusLabel = (status: TaskStatus) => {
+    if (status === "TODO") return t("columns.todo");
+    if (status === "IN_PROGRESS") return t("columns.inProgress");
+    if (status === "IN_REVIEW") return t("columns.inReview");
+    return t("columns.done");
+  };
 
   return (
     <div
@@ -129,10 +143,8 @@ export default function TaskCard({
         e.dataTransfer.setData("text/plain", task.id);
         onDragStart?.(e, task.id);
       }}
-      className={`group relative rounded-xl bg-[#0e111a]/90 hover:bg-[#121622] border border-white/[0.08] hover:border-indigo-500/30 p-4 shadow-lg shadow-black/30 backdrop-blur-md transition-all duration-200 flex flex-col justify-between cursor-pointer ${
-        isAuthorizedToMove
-          ? "hover:-translate-y-0.5"
-          : "opacity-95"
+      className={`group relative rounded-lg bg-[#141418] hover:bg-[#18181D] border border-zinc-800/90 hover:border-zinc-700 p-3.5 transition-colors flex flex-col justify-between cursor-pointer ${
+        isAuthorizedToMove ? "" : "opacity-95"
       }`}
     >
       <div>
@@ -278,7 +290,7 @@ export default function TaskCard({
               <button
                 onClick={() => onStatusChange(task.id, prevStatus)}
                 className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                title={`${t("moveTo")} ${t(`columns.${prevStatus === "TODO" ? "todo" : "inProgress"}`)}`}
+                title={`${t("moveTo")} ${statusLabel(prevStatus)}`}
               >
                 {isRtl ? (
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -292,7 +304,7 @@ export default function TaskCard({
               <button
                 onClick={() => onStatusChange(task.id, nextStatus)}
                 className="p-1 rounded-md text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition-colors cursor-pointer"
-                title={`${t("moveTo")} ${t(`columns.${nextStatus === "IN_PROGRESS" ? "inProgress" : "done"}`)}`}
+                title={`${t("moveTo")} ${statusLabel(nextStatus)}`}
               >
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5" />
