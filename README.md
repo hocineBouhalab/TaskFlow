@@ -99,6 +99,7 @@ npx tsc --noEmit
 npm run build
 npm test
 ```
+The backend integration tests require PostgreSQL and Redis to be running with the connection settings from `backend/.env`, and the database migrations applied. Start the Docker dependencies before running the full backend suite.
 
 ### Frontend
 ```bash

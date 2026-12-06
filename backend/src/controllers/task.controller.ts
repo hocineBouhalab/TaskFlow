@@ -5,6 +5,7 @@ import { getIO } from "../lib/socket";
 import { redis } from "../lib/redis";
 import logger from "../lib/logger";
 import { TaskPriority, TaskStatus, WorkspaceRole } from "@prisma/client";
+import { canDeleteTask, canUpdateTask } from "../modules/tasks/task.policy";
 
 const createTask = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -270,12 +271,6 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
     }
 
-    const isManagerOrAdmin =
-      existingMember.role === WorkspaceRole.WORKSPACE_ADMIN ||
-      existingMember.role === WorkspaceRole.PROJECT_MANAGER;
-    const isTaskOwnerOrAssignee =
-      existingTask.creatorId === userId || existingTask.assigneeId === userId;
-
     const hasNonStatusUpdates =
       title !== undefined ||
       description !== undefined ||
@@ -283,12 +278,17 @@ const updateTask = async (req: Request, res: Response, next: NextFunction) => {
       dueDate !== undefined ||
       assigneeId !== undefined;
 
-    if (!isManagerOrAdmin) {
-      if (!isTaskOwnerOrAssignee || hasNonStatusUpdates) {
-        return next(
-          new appError("you don't have permission to update task", 403),
-        );
-      }
+    if (
+      !canUpdateTask({
+        role: existingMember.role,
+        isCreator: existingTask.creatorId === userId,
+        isAssignee: existingTask.assigneeId === userId,
+        hasNonStatusUpdates,
+      })
+    ) {
+      return next(
+        new appError("you don't have permission to update task", 403),
+      );
     }
 
     const updatedTask = await prisma.task.update({
@@ -388,12 +388,9 @@ const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
       return res.status(404).json({ error: "المستخدم غير موجود في المشروع" });
     }
 
-    const isCreator = existingTask.creatorId === userId;
-    const isAuthorizedRole =
-      existingMember?.role === WorkspaceRole.WORKSPACE_ADMIN ||
-      existingMember?.role === WorkspaceRole.PROJECT_MANAGER;
-
-    if (!isCreator && !isAuthorizedRole) {
+    if (
+      !canDeleteTask(existingMember.role, existingTask.creatorId === userId)
+    ) {
       return res.status(403).json({ error: "ليس لديك صلاحية لحذف هذه المهمة" });
     }
 

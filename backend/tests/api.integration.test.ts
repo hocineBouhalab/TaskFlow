@@ -199,6 +199,15 @@ describe("TaskFlow API Integration Tests", () => {
       });
     expect(inviteManagerRes.status).toBe(201);
 
+    const nonAdminAddMemberRes = await request(app)
+      .post(`/api/v1/workspaces/${workspaceId}/members`)
+      .set("Cookie", managerCookies)
+      .send({
+        email: outsiderEmail,
+        role: "MEMBER",
+      });
+    expect(nonAdminAddMemberRes.status).toBe(401);
+
     const inviteMemberRes = await request(app)
       .post(`/api/v1/workspaces/${workspaceId}/members`)
       .set("Cookie", adminCookies)
@@ -208,6 +217,15 @@ describe("TaskFlow API Integration Tests", () => {
       });
     expect(inviteMemberRes.status).toBe(201);
     memberMembershipId = inviteMemberRes.body.data.id;
+
+    const duplicateMemberRes = await request(app)
+      .post(`/api/v1/workspaces/${workspaceId}/members`)
+      .set("Cookie", adminCookies)
+      .send({
+        email: memberEmail,
+        role: "MEMBER",
+      });
+    expect(duplicateMemberRes.status).toBe(400);
 
     // Workspace members (Admin, Manager, Member) can read roster
     const managerMembersRes = await request(app)
@@ -347,6 +365,41 @@ describe("TaskFlow API Integration Tests", () => {
     taskId = taskRes.body.data.task.id;
     expect(taskRes.body.data.task.status).toBe("IN_REVIEW");
     expect(taskRes.body.data.task.priority).toBe("URGENT");
+
+    const outsiderProjectTasksRes = await request(app)
+      .get(`/api/v1/tasks/project/${projectId}`)
+      .set("Cookie", outsiderCookies);
+    expect(outsiderProjectTasksRes.status).toBe(404);
+
+    const outsiderTaskUpdateRes = await request(app)
+      .patch(`/api/v1/tasks/${taskId}`)
+      .set("Cookie", outsiderCookies)
+      .send({ status: "IN_PROGRESS" });
+    expect(outsiderTaskUpdateRes.status).toBe(404);
+
+    const assigneeDeleteRes = await request(app)
+      .delete(`/api/v1/tasks/${taskId}`)
+      .set("Cookie", memberCookies);
+    expect(assigneeDeleteRes.status).toBe(403);
+
+    const invalidTaskStatusRes = await request(app)
+      .patch(`/api/v1/tasks/${taskId}`)
+      .set("Cookie", managerCookies)
+      .send({ status: "INVALID" });
+    expect(invalidTaskStatusRes.status).toBe(400);
+
+    const assignOutsiderRes = await request(app)
+      .post("/api/v1/tasks/create")
+      .set("Cookie", managerCookies)
+      .send({
+        title: "Assign outside workspace",
+        description: "This assignment must be rejected",
+        priority: "HIGH",
+        status: "TODO",
+        projectId,
+        assigneeId: outsiderUserId,
+      });
+    expect(assignOutsiderRes.status).toBe(404);
 
     const reviewAnalyticsRes = await request(app)
       .get(`/api/v1/workspaces/${workspaceId}/analytics`)
