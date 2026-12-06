@@ -8,6 +8,7 @@ A full-stack collaborative workspace, project, and Kanban task management platfo
 
 - **Frontend (`/frontend`)**: Next.js 16.4 (App Router) + React 19 + Tailwind CSS v4 — designed for standalone deployment on **Vercel**.
 - **Backend (`/backend`)**: Express 5 + TypeScript + Prisma 7 + PostgreSQL 16 + Redis 7 + Socket.io — packaged as a multi-stage Docker Compose stack bound to `127.0.0.1` for reverse-proxied **VPS** hosting (Nginx/Caddy + SSL).
+- **Backend structure**: A modular monolith organized by domain under `backend/src/modules` (authentication, tasks, workspaces, projects, comments, and analytics), deployed as one API with a shared database. Controllers remain responsible for HTTP and real-time responses.
 
 ---
 
@@ -19,7 +20,7 @@ A full-stack collaborative workspace, project, and Kanban task management platfo
 - **Caching, Sessions & Rate Limiting**: Redis 7 (`ioredis` + AOF persistence), Redis-backed rate limiting (`express-rate-limit` + `rate-limit-redis`)
 - **Real-time**: Socket.io (authenticated workspace rooms with membership verification)
 - **Security & Validation**: JWT (`accessToken` + `refreshToken` in `httpOnly` cookies, configurable `COOKIE_SAME_SITE`/`COOKIE_SECURE`/`COOKIE_DOMAIN` for cross-origin Vercel <-> VPS), Redis token blacklisting on logout, `bcryptjs`, `helmet`, multi-origin `cors`, `trust proxy`, Zod validation, graceful shutdown
-- **Testing**: Vitest + Supertest (`npm test`)
+- **Testing**: Vitest + Supertest (`npm test`), with integration suites split by domain and focused unit tests.
 
 ### Frontend (`/frontend`)
 - **Framework**: Next.js 16.4 (App Router), React 19, TypeScript
