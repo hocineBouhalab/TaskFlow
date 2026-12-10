@@ -9,10 +9,10 @@ const getSocketUrl = () => {
       const url = new URL(process.env.NEXT_PUBLIC_API_URL);
       return url.origin;
     } catch {
-      return "http://localhost:5000";
+      return "http://localhost:5002";
     }
   }
-  return "http://localhost:5000";
+  return "http://localhost:5002";
 };
 
 let socket: Socket | null = null;
