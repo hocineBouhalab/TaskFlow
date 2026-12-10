@@ -13,18 +13,30 @@ interface AuthenticatedSocket extends Socket {
 const workspaceIdSchema = z.string().uuid();
 
 export const getAllowedOrigins = (): string[] => {
-  const raw = process.env.CLIENT_URL || "http://localhost:3000";
-  return raw
+  const rawClientUrls = process.env.CLIENT_URL || "http://localhost:3000";
+  const clientUrls = rawClientUrls
     .split(",")
-    .map((origin) => origin.trim())
+    .map((url) => url.trim())
     .filter(Boolean);
+
+  if (clientUrls.length === 0) {
+    throw new Error("CLIENT_URL must contain at least one origin");
+  }
+
+  return [...new Set(
+    clientUrls.map((url) => {
+      try {
+        return new URL(url).origin;
+      } catch {
+        throw new Error(`Invalid origin in CLIENT_URL: ${url}`);
+      }
+    }),
+  )];
 };
 
 let io: Server;
 
-const setupSocket = (httpServer: httpServer) => {
-  const allowedOrigins = getAllowedOrigins();
-
+const setupSocket = (httpServer: httpServer, allowedOrigins: string[]) => {
   io = new Server(httpServer, {
     cors: {
       origin: allowedOrigins,

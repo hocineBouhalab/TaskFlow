@@ -101,18 +101,18 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-[#09090B] text-zinc-100 px-4 py-6 selection:bg-blue-500/20">
+    <div className="min-h-screen w-full flex flex-col justify-between bg-[#08090e] text-slate-100 px-4 py-6 selection:bg-indigo-500/20">
       {/* Top Navbar */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
         <Link
           href="/"
-          className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
+          className="flex items-center gap-2.5 transition-opacity duration-200 hover:opacity-90"
         >
-          <div className="h-8 w-8 rounded-lg bg-blue-600/15 border border-blue-500/30 flex items-center justify-center">
-            <Layers className="h-4 w-4 text-blue-500" />
+          <div className="h-8 w-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
+            <Layers className="h-4 w-4 text-indigo-400" />
           </div>
           <span className="text-base font-bold tracking-tight text-white">
-            Task<span className="text-blue-500">Flow</span>
+            Task<span className="text-indigo-400">Flow</span>
           </span>
         </Link>
 
@@ -120,8 +120,8 @@ export default function Register() {
       </header>
 
       {/* Main Registration Card */}
-      <main className="w-full max-w-[400px] mx-auto my-auto py-4">
-        <div className="rounded-xl bg-[#111114] border border-zinc-800 p-7 sm:p-8">
+      <main className="w-full max-w-[420px] mx-auto my-auto py-2">
+        <div className="rounded-2xl bg-[#0e111a]/85 border border-white/[0.08] p-7 sm:p-8 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-300">
           {/* Card Header */}
           <div className="mb-6 text-center space-y-1.5">
             <h1 className="text-2xl font-bold tracking-tight text-white">
@@ -278,7 +278,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 py-2.5 px-4 font-semibold text-sm text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] py-2.5 px-4 font-semibold text-sm text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isLoading ? (
                   <>

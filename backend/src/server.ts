@@ -22,19 +22,14 @@ import logger from "./lib/logger";
 const app = express();
 app.set("trust proxy", 1);
 const httpServer = createServer(app);
-setupSocket(httpServer);
-
 const allowedOrigins = getAllowedOrigins();
+setupSocket(httpServer, allowedOrigins);
 
 app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
+      callback(null, !origin || allowedOrigins.includes(origin));
     },
     credentials: true,
   }),
