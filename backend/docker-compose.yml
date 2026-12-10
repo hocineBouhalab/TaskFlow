@@ -12,9 +12,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}"
       POSTGRES_DB: ${POSTGRES_DB:-taskflow_db}
-    # Bound to 127.0.0.1 for local/SSH administration only (hidden from public internet)
+    # Host-side port is separate from POSTGRES_PORT, which is the container port.
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -33,9 +33,9 @@ services:
     container_name: taskflow_redis
     restart: unless-stopped
     command: redis-server --appendonly yes
-    # Bound to 127.0.0.1 for local debugging only (hidden from public internet)
+    # Host-side port is separate from REDIS_PORT, which is the container port.
     ports:
-      - "127.0.0.1:${REDIS_PORT:-6381}:6379"
+      - "127.0.0.1:${REDIS_HOST_PORT:-5379}:6379"
     volumes:
       - redis_data:/data
     networks: 
@@ -60,12 +60,12 @@ services:
     env_file:
       - .env
     environment:
-      - NODE_ENV=production
-      - PORT=${PORT:-5002}
-      - "DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}@postgres:5432/${POSTGRES_DB:-taskflow_db}?schema=public"
-      - REDIS_URL=redis://redis:6379
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
+      NODE_ENV: production
+      PORT: ${PORT:-5002}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}@postgres:5432/${POSTGRES_DB:-taskflow_db}?schema=public"
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     depends_on:
       postgres:
         condition: service_healthy
