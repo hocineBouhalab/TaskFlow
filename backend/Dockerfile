@@ -16,7 +16,6 @@ COPY tsconfig.json ./
 COPY src ./src/
 
 ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/taskflow_db?schema=public"
-RUN npx prisma generate
 RUN npm run build
 
 RUN npm prune --omit=dev
@@ -28,11 +27,11 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN apk add --no-cache openssl curl
 
-COPY --chown=node:node package*.json ./
-COPY --chown=node:node --from=builder /app/node_modules ./node_modules
-COPY --chown=node:node --from=builder /app/dist ./dist
-COPY --chown=node:node --from=builder /app/prisma ./prisma
-COPY --chown=node:node prisma.config.ts ./prisma.config.ts
+COPY package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 USER node
 

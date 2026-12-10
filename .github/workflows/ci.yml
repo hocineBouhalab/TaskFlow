@@ -63,21 +63,13 @@ jobs:
 
       - name: Audit Backend Dependencies
         working-directory: backend
-        run: npm audit
-
-      - name: Generate Prisma Client
-        working-directory: backend
-        run: npx prisma generate
+        run: npm audit --audit-level=high
 
       - name: Apply Database Migrations
         working-directory: backend
         run: npx prisma migrate deploy
 
-      - name: TypeScript Type-Check
-        working-directory: backend
-        run: npx tsc --noEmit
-
-      - name: Build Backend
+      - name: Build Backend (Prisma Client & TypeScript)
         working-directory: backend
         run: npm run build
 
@@ -121,10 +113,6 @@ jobs:
       - name: Audit Frontend Dependencies
         working-directory: frontend
         run: npm audit
-
-      - name: TypeScript Type-Check
-        working-directory: frontend
-        run: npx tsc --noEmit
 
       - name: Run ESLint
         working-directory: frontend

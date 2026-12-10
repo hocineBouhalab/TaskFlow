@@ -53,8 +53,8 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-- For **local dev**: `PORT=5000`, `POSTGRES_PORT=5432`, `REDIS_PORT=6379`, `COOKIE_SECURE=false`, `COOKIE_SAME_SITE=lax`.
-- For **VPS Docker behind Nginx + Vercel on custom domains**: set `PORT=5002`, `POSTGRES_PORT=5434`, `REDIS_PORT=6381`, `CLIENT_URL=https://app.example.com`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=lax`. A shared registrable domain (for example `app.example.com` + `api.example.com`) avoids third-party-cookie blocking; using the default `*.vercel.app` domain may require `SameSite=None`, which browsers can still block. Set a strong `POSTGRES_PASSWORD` and two distinct, randomly generated JWT secrets of at least 32 characters; production startup rejects missing or placeholder JWT values.
+- For **local development outside Docker**: use the ports of your local services, commonly `PORT=5000`, `DATABASE_URL=postgresql://...@localhost:5432/...`, `REDIS_URL=redis://localhost:6379`, `COOKIE_SECURE=false`, and `COOKIE_SAME_SITE=lax`.
+- For **VPS Docker behind Nginx + Vercel on custom domains**: configure `PORT=5002`, `POSTGRES_PORT` and `REDIS_PORT` to free host ports (the example uses `5434` and `6381`), `CLIENT_URL=https://app.example.com`, `COOKIE_SECURE=true`, and `COOKIE_SAME_SITE=lax`. Compose publishes PostgreSQL and Redis on those host ports, but containers communicate over Docker's private network using `postgres:5432` and `redis:6379`. If you run the backend directly on the host instead of in Compose, point `DATABASE_URL` and `REDIS_URL` to the published host ports. A shared registrable domain (for example `app.example.com` + `api.example.com`) avoids third-party-cookie blocking; using the default `*.vercel.app` domain may require `SameSite=None`, which browsers can still block. Set a strong `POSTGRES_PASSWORD` and two distinct, randomly generated JWT secrets of at least 32 characters; production startup rejects missing or placeholder JWT values.
 
 ### 2. Run Backend + Databases with Docker
 
