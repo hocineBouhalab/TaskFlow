@@ -6,8 +6,8 @@ import {
   verifyAccessToken,
   verifyRefreshToken,
 } from "../src/utils/auth";
-import { signupSchema, loginSchema } from "../src/schemas/auth.schema";
-import { createTaskSchema } from "../src/schemas/task.schema";
+import { signupSchema, loginSchema } from "../src/modules/auth/auth.schema";
+import { createTaskSchema } from "../src/modules/tasks/task.schema";
 
 describe("Auth Utilities", () => {
   it("hashes and verifies passwords correctly", async () => {

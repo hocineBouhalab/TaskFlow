@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import appError from "../utils/appError";
-import logger from "../lib/logger";
-import { getWorkspaceAnalyticsForUser } from "../modules/analytics/analytics.service";
+import appError from "../../utils/appError";
+import logger from "../../lib/logger";
+import { getWorkspaceAnalyticsForUser } from "./analytics.service";
 
 export const getWorkspaceAnalytics = async (
   req: Request,

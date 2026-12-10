@@ -1,15 +1,15 @@
 import { Request, Response, NextFunction } from "express";
-import { getIO } from "../lib/socket";
-import { redis } from "../lib/redis";
-import logger from "../lib/logger";
-import appError from "../utils/appError";
+import { getIO } from "../../lib/socket";
+import { redis } from "../../lib/redis";
+import logger from "../../lib/logger";
+import appError from "../../utils/appError";
 import {
   createTaskForUser,
   deleteTaskForUser,
   getProjectTasksForUser,
   getTasksForUser,
   updateTaskForUser,
-} from "../modules/tasks/task.service";
+} from "./task.service";
 
 function queryString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;

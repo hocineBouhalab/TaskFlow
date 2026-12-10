@@ -7,16 +7,16 @@ import {
   getMe,
   updateProfile,
   changePassword,
-} from "../controllers/authentication.controller";
-import protect from "../middlewares/auth";
-import asyncHandler from "../utils/assyncWrapper";
-import { validate } from "../middlewares/validate";
+} from "./authentication.controller";
+import protect from "../../middlewares/auth";
+import asyncHandler from "../../utils/assyncWrapper";
+import { validate } from "../../middlewares/validate";
 import {
   signupSchema,
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
-} from "../schemas/auth.schema";
+} from "./auth.schema";
 
 const router = Router();
 

@@ -8,7 +8,7 @@ A full-stack collaborative workspace, project, and Kanban task management platfo
 
 - **Frontend (`/frontend`)**: Next.js 16.4 (App Router) + React 19 + Tailwind CSS v4 — designed for standalone deployment on **Vercel**.
 - **Backend (`/backend`)**: Express 5 + TypeScript + Prisma 7 + PostgreSQL 16 + Redis 7 + Socket.io — packaged as a multi-stage Docker Compose stack bound to `127.0.0.1` for reverse-proxied **VPS** hosting (Nginx/Caddy + SSL).
-- **Backend structure**: A modular monolith organized by domain under `backend/src/modules` (authentication, tasks, workspaces, projects, comments, and analytics), deployed as one API with a shared database. Controllers remain responsible for HTTP and real-time responses.
+- **Backend structure**: A modular monolith organized as domain slices under `backend/src/modules` (authentication, tasks, workspaces, projects, comments, and analytics). Each module owns its routes, controllers, validation schemas, and services; shared middleware and infrastructure remain outside the modules. The app is deployed as one API with one shared database.
 
 ---
 

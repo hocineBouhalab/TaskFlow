@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from "express";
-import appError from "../utils/appError";
-import logger from "../lib/logger";
+import appError from "../../utils/appError";
+import logger from "../../lib/logger";
 import {
   createProjectForUser,
   deleteProjectForUser,
   getProjectForUser,
   getProjectsForUser,
   getWorkspaceProjectsForUser,
-} from "../modules/projects/project.service";
+} from "./project.service";
 
 const forwardError = (
   error: unknown,

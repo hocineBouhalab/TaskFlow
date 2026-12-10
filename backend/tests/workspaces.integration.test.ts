@@ -11,7 +11,7 @@ import {
   TestTeam,
 } from "./helpers/integration-fixtures";
 
-let team: TestTeam;
+let team!: TestTeam;
 
 describe("Workspace API", () => {
   beforeAll(async () => {
@@ -19,6 +19,7 @@ describe("Workspace API", () => {
   });
 
   afterAll(async () => {
+    if (!team) return;
     await closeIntegrationResources(
       [team.admin.email, team.manager.email, team.member.email, team.outsider.email],
       team.workspaceId,

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import appError from "../utils/appError";
-import logger from "../lib/logger";
+import appError from "../../utils/appError";
+import logger from "../../lib/logger";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   REFRESH_TOKEN_TTL_SECONDS,
@@ -10,7 +10,7 @@ import {
   registerUser,
   revokeSessionTokens,
   updateUserProfile,
-} from "../modules/auth/auth.service";
+} from "./auth.service";
 
 const isSecureCookie =
   process.env.COOKIE_SECURE !== undefined

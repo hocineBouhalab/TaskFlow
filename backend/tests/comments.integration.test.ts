@@ -10,7 +10,7 @@ import {
   TestTeam,
 } from "./helpers/integration-fixtures";
 
-let team: TestTeam;
+let team!: TestTeam;
 let taskId: string;
 const emails: string[] = [];
 
@@ -23,6 +23,7 @@ describe("Comment API", () => {
   });
 
   afterAll(async () => {
+    if (!team) return;
     await closeIntegrationResources(emails, team.workspaceId);
   });
 

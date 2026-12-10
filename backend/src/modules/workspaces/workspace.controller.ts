@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { WorkspaceRole } from "@prisma/client";
-import appError from "../utils/appError";
-import logger from "../lib/logger";
+import appError from "../../utils/appError";
+import logger from "../../lib/logger";
 import {
   addMemberToWorkspace as addMember,
   createWorkspaceForUser,
@@ -9,7 +9,7 @@ import {
   getWorkspacesForUser,
   removeWorkspaceMember as removeMember,
   updateWorkspaceMemberRole as updateMemberRole,
-} from "../modules/workspaces/workspace.service";
+} from "./workspace.service";
 
 function passWorkspaceError(
   error: unknown,

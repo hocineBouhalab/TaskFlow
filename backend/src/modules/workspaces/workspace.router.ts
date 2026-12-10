@@ -6,16 +6,15 @@ import {
   getWorkspaceMembers,
   updateWorkspaceMemberRole,
   removeWorkspaceMember,
-} from "../controllers/workspace.controller";
-import { getWorkspaceAnalytics } from "../controllers/analytics.controller";
-import protect from "../middlewares/auth";
-import asyncHandler from "../utils/assyncWrapper";
+} from "./workspace.controller";
+import protect from "../../middlewares/auth";
+import asyncHandler from "../../utils/assyncWrapper";
 import {
   createWorkspaceSchema,
   addMemberSchema,
   updateMemberRoleSchema,
-} from "../schemas/workspace";
-import { validate } from "../middlewares/validate";
+} from "./workspace.schema";
+import { validate } from "../../middlewares/validate";
 
 const router = Router();
 
@@ -48,10 +47,4 @@ router.delete(
   protect,
   asyncHandler(removeWorkspaceMember),
 );
-router.get(
-  "/:workspaceId/analytics",
-  protect,
-  asyncHandler(getWorkspaceAnalytics),
-);
-
 export default router;

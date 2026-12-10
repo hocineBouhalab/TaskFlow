@@ -3,11 +3,11 @@ import {
   createComment,
   getTaskComments,
   deleteComment,
-} from "../controllers/comment.controller";
-import protect from "../middlewares/auth";
-import asyncHandler from "../utils/assyncWrapper";
-import { validate } from "../middlewares/validate";
-import { createCommentSchema } from "../schemas/comment.schema";
+} from "./comment.controller";
+import protect from "../../middlewares/auth";
+import asyncHandler from "../../utils/assyncWrapper";
+import { validate } from "../../middlewares/validate";
+import { createCommentSchema } from "./comment.schema";
 
 const router = Router();
 

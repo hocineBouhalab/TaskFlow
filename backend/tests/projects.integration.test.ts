@@ -10,7 +10,7 @@ import {
   TestTeam,
 } from "./helpers/integration-fixtures";
 
-let team: TestTeam;
+let team!: TestTeam;
 let projectId: string;
 let taskId: string;
 const emails: string[] = [];
@@ -32,6 +32,7 @@ describe("Project API", () => {
   });
 
   afterAll(async () => {
+    if (!team) return;
     await closeIntegrationResources(emails, team.workspaceId);
   });
 

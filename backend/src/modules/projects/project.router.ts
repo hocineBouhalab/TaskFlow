@@ -1,15 +1,15 @@
 import { Router } from "express";
-import asyncHandler from "../utils/assyncWrapper";
+import asyncHandler from "../../utils/assyncWrapper";
 import {
   createProject,
   getWorkspaceProjects,
   getProjectById,
   deleteProject,
   getMyProjects,
-} from "../controllers/project.controller";
-import protect from "../middlewares/auth";
-import { createProjectSchema } from "../schemas/project.schema";
-import { validate } from "../middlewares/validate";
+} from "./project.controller";
+import protect from "../../middlewares/auth";
+import { createProjectSchema } from "./project.schema";
+import { validate } from "../../middlewares/validate";
 
 const router = Router();
 

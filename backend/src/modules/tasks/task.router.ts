@@ -5,11 +5,11 @@ import {
   updateTask,
   deleteTask,
   getMyTasks,
-} from "../controllers/task.controller";
-import asyncHandler from "../utils/assyncWrapper";
-import protect from "../middlewares/auth";
-import { validate } from "../middlewares/validate";
-import { createTaskSchema, updateTaskSchema } from "../schemas/task.schema";
+} from "./task.controller";
+import asyncHandler from "../../utils/assyncWrapper";
+import protect from "../../middlewares/auth";
+import { validate } from "../../middlewares/validate";
+import { createTaskSchema, updateTaskSchema } from "./task.schema";
 
 const taskRouter = Router();
 

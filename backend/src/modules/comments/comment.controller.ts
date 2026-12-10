@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
-import appError from "../utils/appError";
-import { getIO } from "../lib/socket";
-import logger from "../lib/logger";
+import appError from "../../utils/appError";
+import { getIO } from "../../lib/socket";
+import logger from "../../lib/logger";
 import {
   createCommentForUser,
   deleteCommentForUser,
   getTaskCommentsForUser,
-} from "../modules/comments/comment.service";
+} from "./comment.service";
 
 const forwardError = (
   error: unknown,
