@@ -8,6 +8,7 @@ import {
 } from "../src/utils/auth";
 import { signupSchema, loginSchema } from "../src/modules/auth/auth.schema";
 import { createTaskSchema } from "../src/modules/tasks/task.schema";
+import { validate } from "../src/middlewares/validate";
 
 describe("Auth Utilities", () => {
   it("hashes and verifies passwords correctly", async () => {
@@ -113,5 +114,21 @@ describe("Validation Schemas", () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it("forwards the first specific Zod issue message from validate middleware", async () => {
+    const middleware = validate(loginSchema);
+    let forwardedError: { message?: string; statusCode?: number } | undefined;
+
+    await middleware(
+      { body: { email: "invalid-email", password: "123" }, params: {}, query: {} } as never,
+      {} as never,
+      ((err?: unknown) => {
+        forwardedError = err as { message?: string; statusCode?: number };
+      }) as never,
+    );
+
+    expect(forwardedError?.statusCode).toBe(400);
+    expect(forwardedError?.message).toBe("Invalid email");
   });
 });

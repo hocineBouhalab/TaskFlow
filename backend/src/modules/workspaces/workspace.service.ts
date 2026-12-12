@@ -72,7 +72,7 @@ export async function addMemberToWorkspace(
     },
   });
   if (requesterMembership?.role !== WorkspaceRole.WORKSPACE_ADMIN) {
-    throw new appError("you must be workspace admin to add a member", 401);
+    throw new appError("you must be workspace admin to add a member", 403);
   }
 
   const user = await prisma.user.findUnique({ where: { email } });

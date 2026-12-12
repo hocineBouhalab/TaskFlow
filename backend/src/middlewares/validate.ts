@@ -19,7 +19,8 @@ export const validate = (schema: ZodSchema) => {
         field: issue.path.join("."),
       }));
       logger.error({ err: errors });
-      next(new appError("Zod validation error", 400));
+      const message = zodError.issues[0]?.message || "Validation error";
+      next(new appError(message, 400));
     }
   };
 };

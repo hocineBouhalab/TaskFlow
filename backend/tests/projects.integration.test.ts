@@ -45,12 +45,12 @@ describe("Project API", () => {
         description: "Should be rejected",
         workspaceId: team.workspaceId,
       });
-    expect(createResponse.status).toBe(401);
+    expect(createResponse.status).toBe(403);
 
     const deleteResponse = await request(app)
       .delete(`/api/v1/projects/delete/${projectId}`)
       .set("Cookie", team.manager.cookies);
-    expect(deleteResponse.status).toBe(401);
+    expect(deleteResponse.status).toBe(403);
   });
 
   it("lists projects for a member and cascades deletion of its tasks and comments", async () => {

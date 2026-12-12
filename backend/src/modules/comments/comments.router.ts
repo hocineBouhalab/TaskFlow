@@ -13,8 +13,8 @@ const router = Router();
 
 router.post(
   "/create",
-  validate(createCommentSchema),
   protect,
+  validate(createCommentSchema),
   asyncHandler(createComment),
 );
 router.get("/task/:taskId", protect, asyncHandler(getTaskComments));

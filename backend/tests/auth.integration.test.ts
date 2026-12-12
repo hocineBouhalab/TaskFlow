@@ -64,15 +64,21 @@ describe("Authentication API", () => {
       .set("Cookie", refreshedCookies)
       .send({ currentPassword: password, newPassword: updatedPassword });
     expect(successfulPasswordResponse.status).toBe(200);
+    const passwordChangedCookies = successfulPasswordResponse.headers["set-cookie"] as unknown as string[];
+
+    const staleTokenResponse = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", refreshedCookies);
+    expect(staleTokenResponse.status).toBe(401);
 
     const logoutResponse = await request(app)
       .post("/api/v1/auth/logout")
-      .set("Cookie", refreshedCookies);
+      .set("Cookie", passwordChangedCookies);
     expect(logoutResponse.status).toBe(200);
 
     const blacklistedResponse = await request(app)
       .get("/api/v1/auth/me")
-      .set("Cookie", refreshedCookies);
+      .set("Cookie", passwordChangedCookies);
     expect(blacklistedResponse.status).toBe(401);
 
     const missingUserLoginResponse = await request(app)

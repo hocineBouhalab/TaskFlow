@@ -55,6 +55,7 @@ export default function ProjectKanbanPage({ params }: PageProps) {
   const [members, setMembers] = useState<WorkspaceMemberItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const { user } = useAuthStore();
 
   // Find current user's role in this workspace
@@ -166,6 +167,7 @@ export default function ProjectKanbanPage({ params }: PageProps) {
   // Task Status Update (Drag & Drop or Quick Move)
   const handleStatusChange = async (taskId: string, newStatus: TaskStatus) => {
     const previousTasks = [...tasks];
+    setActionError(null);
     // Optimistic UI update
     setTasks((prev) =>
       prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)),
@@ -173,31 +175,35 @@ export default function ProjectKanbanPage({ params }: PageProps) {
 
     try {
       await taskService.updateTask(taskId, { status: newStatus });
-    } catch {
+    } catch (err: unknown) {
       // Rollback on failure
       setTasks(previousTasks);
+      setActionError(getApiErrorMessage(err, "تعذر تحديث حالة المهمة."));
     }
   };
 
   // Task Delete
   const handleDeleteTask = async (taskId: string) => {
     const previousTasks = [...tasks];
+    setActionError(null);
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
 
     try {
       await taskService.deleteTask(taskId);
-    } catch {
+    } catch (err: unknown) {
       setTasks(previousTasks);
+      setActionError(getApiErrorMessage(err, "تعذر حذف المهمة."));
     }
   };
 
   // Open Create Modal for specific status
   const handleOpenCreateModal = (status: TaskStatus = "TODO") => {
     if (!isAuthorizedToAddTask) {
-      setError("ليس لديك صلاحية لإضافة مهام");
+      setActionError("ليس لديك صلاحية لإضافة مهام.");
       return;
     }
 
+    setActionError(null);
     setCreateInitialStatus(status);
     setIsCreateModalOpen(true);
   };
@@ -205,11 +211,11 @@ export default function ProjectKanbanPage({ params }: PageProps) {
   // Open Edit Modal
   const handleOpenEditModal = (task: Task) => {
     if (!isAuthorizedToAddTask) {
-      setError("ليس لديك صلاحية لإضافة مهام");
+      setActionError("ليس لديك صلاحية لتعديل المهام.");
       return;
     }
-    console.log(isAuthorizedToAddTask, "authorized");
 
+    setActionError(null);
     setEditingTask(task);
     setIsEditModalOpen(true);
   };
@@ -405,7 +411,22 @@ export default function ProjectKanbanPage({ params }: PageProps) {
       </header>
 
       {/* Main Kanban Board Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+        {actionError && (
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-rose-500/10 border border-rose-500/25 px-4 py-2.5 text-xs text-rose-300">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
+              <span>{actionError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-rose-300/80 hover:text-white transition-colors cursor-pointer"
+            >
+              ×
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
           {/* Column: To Do */}
           <KanbanColumn

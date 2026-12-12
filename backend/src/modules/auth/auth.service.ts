@@ -142,8 +142,10 @@ export async function changeUserPassword(
   }
 
   const password = await hashPassword(newPassword);
-  await prisma.user.update({
+  const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: { password },
   });
+
+  return createSession(toAuthUser(updatedUser));
 }

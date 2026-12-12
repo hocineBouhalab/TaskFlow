@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { AxiosError, AxiosHeaders } from "axios";
-import { getApiErrorMessage } from "@/lib/api-client";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth.store";
 import { loginSchema, signupSchema } from "@/lib/schemas/auth.schema";
 import { createWorkspaceSchema } from "@/lib/schemas/workspace";
@@ -109,5 +109,90 @@ describe("Frontend Form Validation Schemas", () => {
         projectId: "550e8400-e29b-41d4-a716-446655440000",
       }).success,
     ).toBe(true);
+  });
+});
+
+describe("apiClient auth refresh interceptor", () => {
+  it("refreshes once on 401 for protected routes and skips refresh on auth or 403 errors", async () => {
+    const originalAdapter = apiClient.defaults.adapter;
+    const requestedUrls: string[] = [];
+    let workspaceCalls = 0;
+
+    apiClient.defaults.adapter = async (config) => {
+      const url = config.url || "";
+      requestedUrls.push(url);
+
+      if (url === "/auth/login") {
+        throw new AxiosError("Wrong credentials", "401", config, undefined, {
+          status: 401,
+          statusText: "Unauthorized",
+          headers: {},
+          config,
+          data: { message: "Invalid password" },
+        });
+      }
+
+      if (url === "/projects/create") {
+        throw new AxiosError("Forbidden", "403", config, undefined, {
+          status: 403,
+          statusText: "Forbidden",
+          headers: {},
+          config,
+          data: { message: "You are not authorized to create a project" },
+        });
+      }
+
+      if (url === "/auth/refresh") {
+        return {
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config,
+          data: { status: "success" },
+        };
+      }
+
+      if (url === "/workspaces/me") {
+        workspaceCalls += 1;
+        if (workspaceCalls === 1) {
+          throw new AxiosError("Expired token", "401", config, undefined, {
+            status: 401,
+            statusText: "Unauthorized",
+            headers: {},
+            config,
+            data: { message: "Unauthorized" },
+          });
+        }
+        return {
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config,
+          data: { status: "success", data: [] },
+        };
+      }
+
+      throw new Error(`Unexpected test URL: ${url}`);
+    };
+
+    try {
+      await expect(apiClient.post("/auth/login", {})).rejects.toThrow();
+      expect(requestedUrls).toEqual(["/auth/login"]);
+
+      requestedUrls.length = 0;
+      await expect(apiClient.post("/projects/create", {})).rejects.toThrow();
+      expect(requestedUrls).toEqual(["/projects/create"]);
+
+      requestedUrls.length = 0;
+      const workspacesResponse = await apiClient.get("/workspaces/me");
+      expect(workspacesResponse.status).toBe(200);
+      expect(requestedUrls).toEqual([
+        "/workspaces/me",
+        "/auth/refresh",
+        "/workspaces/me",
+      ]);
+    } finally {
+      apiClient.defaults.adapter = originalAdapter;
+    }
   });
 });

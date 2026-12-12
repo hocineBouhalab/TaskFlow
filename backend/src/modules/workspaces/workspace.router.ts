@@ -20,15 +20,15 @@ const router = Router();
 
 router.post(
   "/create",
-  validate(createWorkspaceSchema),
   protect,
+  validate(createWorkspaceSchema),
   asyncHandler(createWorkspace),
 );
 router.get("/me", protect, asyncHandler(getMyWorkspace));
 router.post(
   "/:workspaceId/members",
-  validate(addMemberSchema),
   protect,
+  validate(addMemberSchema),
   asyncHandler(addMemberToWorkspace),
 );
 router.get(
@@ -38,8 +38,8 @@ router.get(
 );
 router.patch(
   "/:workspaceId/members/:memberId",
-  validate(updateMemberRoleSchema),
   protect,
+  validate(updateMemberRoleSchema),
   asyncHandler(updateWorkspaceMemberRole),
 );
 router.delete(

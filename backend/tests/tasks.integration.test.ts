@@ -62,6 +62,7 @@ describe("Task API", () => {
       .set("Cookie", team.manager.cookies)
       .send({ status: "INVALID" });
     expect(invalidStatusResponse.status).toBe(400);
+    expect(invalidStatusResponse.body.message).not.toBe("Zod validation error");
 
     const outsiderAssignmentResponse = await request(app)
       .post("/api/v1/tasks/create")
@@ -101,5 +102,17 @@ describe("Task API", () => {
       .send({ status: "DONE" });
     expect(managerStatusUpdateResponse.status).toBe(200);
     expect(managerStatusUpdateResponse.body.data.task.status).toBe("DONE");
+    expect(managerStatusUpdateResponse.body.data.task.creator.id).toBe(team.manager.id);
+
+    const unauthenticatedResponse = await request(app)
+      .post("/api/v1/tasks/create")
+      .send({});
+    expect(unauthenticatedResponse.status).toBe(401);
+
+    const outsiderReassignResponse = await request(app)
+      .patch(`/api/v1/tasks/${taskId}`)
+      .set("Cookie", team.manager.cookies)
+      .send({ assigneeId: team.outsider.id });
+    expect(outsiderReassignResponse.status).toBe(404);
   });
 });

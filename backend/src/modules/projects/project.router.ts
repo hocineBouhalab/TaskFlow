@@ -17,8 +17,8 @@ router.get("/me", protect, asyncHandler(getMyProjects));
 router.get("/get/:projectId", protect, asyncHandler(getProjectById));
 router.post(
   "/create",
-  validate(createProjectSchema),
   protect,
+  validate(createProjectSchema),
   asyncHandler(createProject),
 );
 router.get("/all/:workspaceId", protect, asyncHandler(getWorkspaceProjects));

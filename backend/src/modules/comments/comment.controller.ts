@@ -53,7 +53,7 @@ const getTaskComments = async (
 ) => {
   const userId = req.user?.id;
   if (!userId) {
-    return next(new appError("you must be logged in to get your workspace", 404));
+    return next(new appError("Unauthorized", 401));
   }
 
   try {

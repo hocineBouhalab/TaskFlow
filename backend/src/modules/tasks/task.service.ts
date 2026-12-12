@@ -44,6 +44,23 @@ function parsePriority(priority?: string): TaskPriority | undefined {
   throw new appError("Invalid task priority", 400);
 }
 
+/** Rejects assigning a task to a user who does not belong to its workspace. */
+async function ensureWorkspaceAssignee(
+  assigneeId: string | null | undefined,
+  workspaceId: string,
+): Promise<void> {
+  if (!assigneeId) return;
+
+  const assigneeMembership = await prisma.workspaceMember.findUnique({
+    where: {
+      userId_workspaceId: { userId: assigneeId, workspaceId },
+    },
+  });
+  if (!assigneeMembership) {
+    throw new appError("المستخدم المكلف غير موجود في مساحة العمل", 404);
+  }
+}
+
 export async function createTaskForUser(userId: string, input: CreateTaskInput) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new appError("user not found", 404);
@@ -68,19 +85,7 @@ export async function createTaskForUser(userId: string, input: CreateTaskInput) 
     throw new appError("you don't have permission to create a task", 403);
   }
 
-  if (input.assigneeId) {
-    const assigneeMembership = await prisma.workspaceMember.findUnique({
-      where: {
-        userId_workspaceId: {
-          userId: input.assigneeId,
-          workspaceId: project.workspaceId,
-        },
-      },
-    });
-    if (!assigneeMembership) {
-      throw new appError("المستخدم المكلف غير موجود في مساحة العمل", 404);
-    }
-  }
+  await ensureWorkspaceAssignee(input.assigneeId, project.workspaceId);
 
   const task = await prisma.task.create({
     data: {
@@ -183,6 +188,11 @@ export async function updateTaskForUser(
     throw new appError("you don't have permission to update task", 403);
   }
 
+  await ensureWorkspaceAssignee(
+    input.assigneeId,
+    existingTask.project.workspaceId,
+  );
+
   const data: Prisma.TaskUpdateInput = {
     ...(input.title && { title: input.title }),
     ...(input.description !== undefined && { description: input.description }),
@@ -199,7 +209,10 @@ export async function updateTaskForUser(
   const task = await prisma.task.update({
     where: { id: taskId },
     data,
-    include: { assignee: { select: { id: true, name: true, email: true } } },
+    include: {
+      assignee: { select: { id: true, name: true, email: true } },
+      creator: { select: { id: true, name: true, email: true } },
+    },
   });
 
   return {

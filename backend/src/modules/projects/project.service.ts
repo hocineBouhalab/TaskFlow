@@ -26,7 +26,7 @@ export async function createProjectForUser(
     },
   });
   if (membership?.role !== WorkspaceRole.WORKSPACE_ADMIN) {
-    throw new appError("You are not authorized to create a project", 401);
+    throw new appError("You are not authorized to create a project", 403);
   }
 
   return prisma.project.create({
@@ -48,7 +48,7 @@ export async function getWorkspaceProjectsForUser(
     where: { userId_workspaceId: { userId, workspaceId } },
   });
   if (!membership) {
-    throw new appError("You are not a member of this workspace", 401);
+    throw new appError("You are not a member of this workspace", 403);
   }
 
   return prisma.project.findMany({
@@ -76,7 +76,7 @@ export async function getProjectForUser(userId: string, projectId: string) {
     },
   });
   if (!membership) {
-    throw new appError("You are not a member of this workspace", 401);
+    throw new appError("You are not a member of this workspace", 403);
   }
   return project;
 }
@@ -98,7 +98,7 @@ export async function deleteProjectForUser(userId: string, projectId: string) {
     },
   });
   if (membership?.role !== WorkspaceRole.WORKSPACE_ADMIN) {
-    throw new appError("You are not authorized to delete this project", 401);
+    throw new appError("You are not authorized to delete this project", 403);
   }
 
   await prisma.$transaction([

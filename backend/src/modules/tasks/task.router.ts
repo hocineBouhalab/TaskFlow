@@ -16,15 +16,15 @@ const taskRouter = Router();
 taskRouter.get("/me", protect, asyncHandler(getMyTasks));
 taskRouter.post(
   "/create",
-  validate(createTaskSchema),
   protect,
+  validate(createTaskSchema),
   asyncHandler(createTask),
 );
 taskRouter.get("/project/:projectId", protect, asyncHandler(getProjectTasks));
 taskRouter.patch(
   "/:taskId",
-  validate(updateTaskSchema),
   protect,
+  validate(updateTaskSchema),
   asyncHandler(updateTask),
 );
 taskRouter.delete("/:taskId", protect, asyncHandler(deleteTask));

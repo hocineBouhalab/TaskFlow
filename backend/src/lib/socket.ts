@@ -74,8 +74,6 @@ const setupSocket = (httpServer: httpServer, allowedOrigins: string[]) => {
   });
 
   io.on("connection", (socket: AuthenticatedSocket) => {
-    console.log(`⚡ Socket Connected: User ${socket.userId}`);
-
     socket.on(
       "join_workspace",
       async (

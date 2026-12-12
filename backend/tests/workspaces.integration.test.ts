@@ -31,7 +31,7 @@ describe("Workspace API", () => {
       .post(`/api/v1/workspaces/${team.workspaceId}/members`)
       .set("Cookie", team.manager.cookies)
       .send({ email: team.outsider.email, role: "MEMBER" });
-    expect(nonAdminAddResponse.status).toBe(401);
+    expect(nonAdminAddResponse.status).toBe(403);
 
     const duplicateMemberResponse = await request(app)
       .post(`/api/v1/workspaces/${team.workspaceId}/members`)

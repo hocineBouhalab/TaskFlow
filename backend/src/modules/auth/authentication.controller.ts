@@ -196,11 +196,16 @@ const changePassword = async (
   if (!userId) return next(new appError("Unauthorized", 401));
 
   try {
-    await changeUserPassword(
+    const session = await changeUserPassword(
       userId,
       req.body.currentPassword,
       req.body.newPassword,
     );
+    await revokeSessionTokens(
+      req.cookies?.accessToken,
+      req.cookies?.refreshToken,
+    );
+    setAuthCookies(res, session.accessToken, session.refreshToken);
     return res.status(200).json({
       status: "success",
       message: "Password updated successfully",
