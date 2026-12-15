@@ -2,12 +2,12 @@
 
 A full-stack collaborative workspace and Kanban task management platform with role-based access control, real-time synchronization, analytics, and bilingual Arabic/English support.
 
-![Main project screenshot](docs/images/main-screen.webp)
+![Main project screenshot](docs/images/main-screen.png)
 
 ## Live Demo
-- Demo: [To be added]
+- Demo: [https://taskflow.nexustec.xyz](https://taskflow.nexustec.xyz)
 - Case study: Not published yet
-- Status: MVP / Completed
+- Status: MVP
 
 ## Features
 - Workspace, project, task, and comment management with role-based permissions.
@@ -22,12 +22,10 @@ A full-stack collaborative workspace and Kanban task management platform with ro
 
 | Screen | Description |
 |---|---|
-| `docs/images/main-screen.webp` | Main landing page and product overview. |
-| `docs/images/dashboard.webp` | Workspace dashboard with tasks and analytics. |
-| `docs/images/kanban.webp` | Kanban board for managing projects and tasks. |
-| `docs/images/team.webp` | Workspace member and role management. |
-
-> Replace these placeholder paths with final optimized screenshots in WebP format.
+| ![TaskFlow landing page](docs/images/main-screen.png) | Main landing page and product overview. |
+| ![TaskFlow workspace dashboard](docs/images/dashboard.png) | Workspace dashboard with tasks and analytics. |
+| ![TaskFlow Kanban board](docs/images/kanban.png) | Kanban board for managing project tasks. |
+| ![TaskFlow team management](docs/images/team.png) | Workspace member and role management. |
 
 ## Tech Stack
 - Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Zustand, TanStack React Query, Axios, Next Intl, Socket.io Client.
